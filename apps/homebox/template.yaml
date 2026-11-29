@@ -10,6 +10,8 @@ metadata:
   source: https://github.com/sysadminsmedia/homebox
 spec:
   version: 0.5.0
+  requires:
+    nepfleet: ">=0.4.0"
   compose: compose.yaml
   web: { service: homebox, port: 7745 }   # also reachable on a LAN port (access mode port)
   botCheck: { allow: ["^/api/"] }   # API clients and companion apps

@@ -9,6 +9,8 @@ metadata:
   homepage: https://github.com/louislam/uptime-kuma
 spec:
   version: 0.6.1
+  requires:
+    nepfleet: ">=0.4.0"
   compose: compose.yaml
   images:
     - name: louislam/uptime-kuma

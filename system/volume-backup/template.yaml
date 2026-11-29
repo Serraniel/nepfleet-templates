@@ -10,6 +10,8 @@ metadata:
   source: https://github.com/offen/docker-volume-backup
 spec:
   version: 0.3.0
+  requires:
+    nepfleet: ">=0.4.0"
   compose: compose.yaml
   images:
     - name: offen/docker-volume-backup

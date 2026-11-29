@@ -10,6 +10,8 @@ metadata:
   source: https://github.com/AdguardTeam/AdGuardHome
 spec:
   version: 0.3.0
+  requires:
+    nepfleet: ">=0.4.0"
   compose: compose.yaml
   web: { service: adguard-home, port: 3000 }
   botCheck: { allow: ["^/dns-query", "^/control/"] }

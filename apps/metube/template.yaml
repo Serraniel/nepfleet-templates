@@ -9,6 +9,8 @@ metadata:
   homepage: https://github.com/alexta69/metube
 spec:
   version: 0.3.0
+  requires:
+    nepfleet: ">=0.4.0"
   compose: compose.yaml
   web: { service: metube, port: 8081 }   # also reachable on a LAN port (access mode port)
   # The sign-in already keeps bots out, and Anubis would take over Caddy's

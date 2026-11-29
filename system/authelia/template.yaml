@@ -10,6 +10,8 @@ metadata:
   source: https://github.com/authelia/authelia
 spec:
   version: 0.2.1
+  requires:
+    nepfleet: ">=0.4.0"
   compose: compose.yaml
   images:
     - name: authelia/authelia

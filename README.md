@@ -126,5 +126,6 @@ Any git repository with the same layout works. Add it to `fleet.yaml` under `spe
 2. Run `nepfleet template validate apps/<name>` and `./scripts/compose-check.sh`.
 3. Pin real tags (never `:latest`), add integration labels and set the matching `supports` flags.
 4. If the change is breaking for existing installs, bump `spec.version` to the next major version and add a `migrations` entry.
+5. If the template uses something only newer NepFleet releases have (a built-in, `spec.oidc`, a `generate` kind), validate asks for `spec.requires.nepfleet` and says the value. Older releases then skip that template version instead of failing on it.
 
 License: AGPL-3.0-or-later.
