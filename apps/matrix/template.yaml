@@ -10,6 +10,8 @@ metadata:
   source: https://github.com/element-hq/synapse
 spec:
   version: 0.3.0
+  requires:
+    nepfleet: ">=0.4.0"
   compose: compose.yaml
   botCheck: { service: synapse, port: 8008, allow: ["^/_matrix/", "^/_synapse/client/", "^/\\.well-known/matrix/"] }
   images:

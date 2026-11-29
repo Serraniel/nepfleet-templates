@@ -10,6 +10,8 @@ metadata:
   source: https://github.com/we-promise/sure
 spec:
   version: 0.3.0
+  requires:
+    nepfleet: ">=0.4.0"
   compose: compose.yaml
   web: { service: web, port: 3000 }
   botCheck: { allow: ["^/api/", "^/oauth/"] }   # the mobile app and API keys

@@ -120,7 +120,10 @@
           "backup": true
         }
       ],
-      "migrations": []
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "backrest",
@@ -210,7 +213,10 @@
           "name": "cache"
         }
       ],
-      "migrations": []
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "beszel",
@@ -515,7 +521,10 @@
           "shared": true
         }
       ],
-      "migrations": []
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "dozzle",
@@ -598,7 +607,10 @@
         }
       ],
       "volumes": [],
-      "migrations": []
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "fail2ban",
@@ -1136,7 +1148,10 @@
         }
       ],
       "volumes": [],
-      "migrations": []
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "pocket-id",
@@ -1350,7 +1365,10 @@
           "backup": true
         }
       ],
-      "migrations": []
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "volume-backup",
@@ -1463,7 +1481,10 @@
         }
       ],
       "volumes": [],
-      "migrations": []
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "watchtower",
@@ -1526,7 +1547,10 @@
         }
       ],
       "volumes": [],
-      "migrations": []
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "actual",
@@ -1666,7 +1690,10 @@
           "snapshot": false
         }
       ],
-      "migrations": []
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "audiobookshelf",
@@ -2040,7 +2067,10 @@
       "oidc": {
         "redirect": "/user/oauth2/${OIDC_NAME}/callback"
       },
-      "migrations": []
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "garage",
@@ -2412,7 +2442,10 @@
       "oidc": {
         "redirect": "/api/v1/users/login/oidc/callback"
       },
-      "migrations": []
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "imgproxy",
@@ -2928,7 +2961,10 @@
       "oidc": {
         "redirect": "/auth/auth/openid_connect/callback"
       },
-      "migrations": []
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "matrix",
@@ -3036,7 +3072,10 @@
       "oidc": {
         "redirect": "/_synapse/client/oidc/callback"
       },
-      "migrations": []
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "mealie",
@@ -3113,7 +3152,10 @@
       "oidc": {
         "redirect": "/login"
       },
-      "migrations": []
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "metube",
@@ -3195,7 +3237,10 @@
         }
       ],
       "volumes": [],
-      "migrations": []
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "n8n",
@@ -3281,7 +3326,10 @@
           "backup": true
         }
       ],
-      "migrations": []
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "navidrome",
@@ -3534,7 +3582,10 @@
       "oidc": {
         "redirect": "/oauth/oidc/callback"
       },
-      "migrations": []
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "openbao",
@@ -3976,7 +4027,10 @@
       "oidc": {
         "redirect": "/accounts/oidc/sso/login/callback/"
       },
-      "migrations": []
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "pihole",
@@ -4606,7 +4660,10 @@
       "oidc": {
         "redirect": "/auth/openid_connect/callback"
       },
-      "migrations": []
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "sweetcaptcha",
@@ -5140,7 +5197,10 @@
       "oidc": {
         "redirect": "/identity/connect/oidc-signin"
       },
-      "migrations": []
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "vpn-egress",
