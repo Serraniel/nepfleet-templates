@@ -47,7 +47,7 @@ services:
       homepage.href: ${NEPFLEET_URL}
 
   ollama:
-    image: ollama/ollama:0.40.17
+    image: ollama/ollama:0.40.18
     profiles: [ollama]
     restart: unless-stopped
     # Serves, and once it answers pulls the models of OLLAMA_MODELS that it
