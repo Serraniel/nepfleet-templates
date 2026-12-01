@@ -1,6 +1,6 @@
 services:
   backup:
-    image: offen/docker-volume-backup:v2.50.1
+    image: offen/docker-volume-backup:v2.50.2
     restart: unless-stopped
     environment:
       BACKUP_CRON_EXPRESSION: ${SCHEDULE}
@@ -36,7 +36,7 @@ services:
   # (swarm detection), start and stop. No POST: it would allow creating
   # (privileged) containers, which is root on the host.
   socket-proxy:
-    image: lscr.io/linuxserver/socket-proxy:3.4.8
+    image: lscr.io/linuxserver/socket-proxy:3.4.9
     restart: unless-stopped
     read_only: true
     tmpfs: [/run]
