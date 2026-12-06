@@ -1872,7 +1872,7 @@
         {
           "from": ">=0.1.0 <1.0.0",
           "to": "1.0.0",
-          "description": "MariaDB 11.8 → 12.3, the current long-term release. MariaDB upgrades the database in place on its first start; going back means restoring the backup.",
+          "description": "MariaDB 11.8 → 12.3, the current long-term release. MariaDB upgrades the database in place on its first start; going back means restoring the backup. If the upgrade was interrupted, restore the backup too: 11.8 can't start on files 12.3 has begun to upgrade.",
           "backup": "required",
           "rollback": "restore"
         }
