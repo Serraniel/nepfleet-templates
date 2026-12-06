@@ -24,7 +24,9 @@ services:
     networks: [ingress, default]
     depends_on:
       redis: { condition: service_healthy }
-      database: { condition: service_healthy }
+      # Restarted with a new database: on start, Immich sets up its vector
+      # extension and rebuilds the indexes a major upgrade drops.
+      database: { condition: service_healthy, restart: true }
     labels:
       caddy: ${DOMAIN}
       caddy.reverse_proxy: "{{upstreams 2283}}"
@@ -93,9 +95,28 @@ services:
       kuma.immich-redis.docker.docker_host_name: nepfleet-docker
       kuma.immich-redis.docker.parent_name: immich-stack
 
+  # Upgrades an older Postgres major in the volume to 18 with pg_upgrade
+  # (Immich's -upgrade image, its documented way), then exits. The new
+  # cluster goes to 18/ in the volume and the old one is kept as
+  # <major>.bak; on an empty or current volume it exits at once. Only the
+  # upgrade image ships the older servers, so the database runs the regular
+  # image.
+  database-upgrade:
+    image: ghcr.io/immich-app/postgres:18-vectorchord1.1.1-upgrade
+    restart: "no"
+    entrypoint: ["/usr/local/bin/major-upgrade.sh"]
+    environment:
+      POSTGRES_USER: immich
+      POSTGRES_DB: immich
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db:/var/lib/postgresql/data
+
   database:
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0
+    image: ghcr.io/immich-app/postgres:18-vectorchord1.1.1
     restart: unless-stopped
+    depends_on:
+      database-upgrade: { condition: service_completed_successfully }
     shm_size: 128mb
     environment:
       POSTGRES_USER: immich

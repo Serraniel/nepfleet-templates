@@ -9,8 +9,26 @@ metadata:
   homepage: https://immich.app
   source: https://github.com/immich-app/immich
 spec:
-  version: 0.6.0
+  version: 1.0.0
   compose: compose.yaml
+  migrations:
+    # Postgres 14 → 18 with pg_upgrade, in the database-upgrade one-shot
+    # (see the compose file). pg_upgrade can't carry pgvecto.rs, which only
+    # the old image has: Immich moved its data to VectorChord long ago, so
+    # the extension is dropped first. DROP without CASCADE fails while
+    # anything still uses it, and the upgrade then goes back untouched.
+    - from: ">=0.1.0 <1.0.0"
+      to: 1.0.0
+      description: "Postgres 14 → 18 with pg_upgrade, Immich's documented major upgrade. The database is copied to 18/ in the db volume and the old one is kept as 14.bak: the volume needs room for a second copy, and 14.bak can be deleted once Immich works. Immich rebuilds its search indexes on its next start, so smart search and faces may be slow for a while. The copy counts against the apply's --wait (3 minutes by default): give a large database more, such as --wait 1h. An interrupted copy is started again on the next apply; to go back by hand instead, follow the database-upgrade container's log (delete 18, move 14.bak's contents back) or restore the backup. If it stops because the database still uses pgvecto.rs, Immich hasn't finished its move to VectorChord: nothing has changed, start it once more on this template's 0.x version, then upgrade."
+      backup: required
+      rollback: restore
+      steps:
+        - name: drop the unused pgvecto.rs extension
+          service: database
+          run: [sh, -c, "psql -U immich -d immich -v ON_ERROR_STOP=1 -c 'DROP EXTENSION IF EXISTS vectors' || { echo 'the database still uses pgvecto.rs: let Immich finish moving to VectorChord first' >&2; exit 1; }"]
+        - name: upgrade to Postgres 18 with pg_upgrade
+          deploy: true
+          wait: healthy
   web: { service: immich-server, port: 2283 }   # also reachable on a LAN port (access mode port)
   botCheck: { allow: ["^/api/", "^/\\.well-known/"] }
   images:
@@ -21,7 +39,7 @@ spec:
     - name: ghcr.io/immich-app/immich-machine-learning
       track: minor
     - name: ghcr.io/immich-app/postgres
-      track: patch   # extension versions move with Immich; follow the official compose file
+      track: patch   # extension versions move with Immich; the regular and -upgrade tags change together
     - name: valkey/valkey
       track: minor
     - name: ghcr.io/immich-power-tools/immich-power-tools
