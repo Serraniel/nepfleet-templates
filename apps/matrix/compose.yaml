@@ -5,6 +5,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
+        # Restarted with a new database, e.g. after a major upgrade loaded it:
+        # Synapse keeps a lot in memory.
+        restart: true
     environment:
       SYNAPSE_CONFIG_PATH: /config/homeserver.yaml
     # Creates the signing key on the first start only. It stays in the data volume,
@@ -69,7 +72,7 @@ services:
       kuma.element.http.url: https://${ELEMENT_DOMAIN}
 
   db:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: synapse
@@ -77,11 +80,44 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       # Synapse refuses a database with any other collation.
       POSTGRES_INITDB_ARGS: --encoding=UTF-8 --lc-collate=C --lc-ctype=C
+    # Each Postgres major keeps its data in its own folder of the volume
+    # (/var/lib/postgresql/<major>/docker). A major upgrade's migration dumps
+    # the old one to restore.sql. The new one moves the old folder to old/
+    # (it refuses to start beside it), starts on an empty folder and loads
+    # the dump while it initialises, before Synapse connects; its last init
+    # script then moves the dump to old/<major>-dump.sql. A database next to
+    # a restore.sql that is still there means the load didn't finish: refuse
+    # to start on it rather than run on part of the data.
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        f=/var/lib/postgresql/restore.sql
+        if [ -f "$$f" ]; then
+          if [ -s "$$PGDATA/PG_VERSION" ]; then
+            echo "$$f is still there next to the database in $$PGDATA: loading it did not finish, or the upgrade was interrupted. Look at the database before changing anything; the migration's description says how to go back by hand." >&2
+            exit 1
+          fi
+          mkdir -p /var/lib/postgresql/old
+          m=previous
+          for d in /var/lib/postgresql/*/docker; do
+            if [ -e "$$d" ] && [ "$$d" != "$$PGDATA" ]; then m=$${d%/docker}; m=$${m##*/}; mv "$${d%/docker}" /var/lib/postgresql/old/; fi
+          done
+          # The init scripts run as postgres, which then moves the dump away.
+          chown postgres:postgres /var/lib/postgresql/old "$$f"
+          ln -sf "$$f" /docker-entrypoint-initdb.d/50-restore.sql
+          echo "mv $$f /var/lib/postgresql/old/$$m-dump.sql" > /docker-entrypoint-initdb.d/zz-done.sh
+        fi
+        exec docker-entrypoint.sh postgres
     volumes:
       - db:/var/lib/postgresql
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "synapse"]
       interval: 10s
+      # Loading a dump after a major upgrade can take hours; failed checks
+      # don't count meanwhile, and a normal start is still seen within 2s.
+      start_period: 6h
+      start_interval: 2s
     labels:
       docker-volume-backup.stop-during-backup: "true"   # consistent database copy
 
