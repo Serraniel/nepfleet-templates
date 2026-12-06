@@ -16,7 +16,7 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-      - dependency-name: "deluan/navidrome"
+      - dependency-name: "navidrome/navidrome"
         update-types: ["version-update:semver-minor"]
       - dependency-name: "ghcr.io/immich-app/postgres"
         update-types: ["version-update:semver-minor"]
