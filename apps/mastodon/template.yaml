@@ -16,13 +16,13 @@ spec:
   migrations:
     # Postgres 19 can't start on 18's files. 18 dumps the database into the
     # volume; 19 moves 18's folder to old/, starts in a folder of its own and
-    # loads the dump while it initialises, before Mastodon connects (see the
-    # db service). The dump first makes the database read-only, so nothing
+    # loads the dump while it initialises, before Mastodon connects, then
+    # moves it to old/18-dump.sql (see the db service). The dump first makes the database read-only, so nothing
     # written after it is lost. Any failure goes back to the backup and
     # Postgres 18.
     - from: ">=0.1.0 <1.0.0"
       to: 1.0.0
-      description: "Postgres 18 → 19 by dump and restore. Mastodon can't save posts while the database is dumped, and a large database takes a while to load: if the upgrade runs out of time, apply again with a longer --wait. 18's data and the dump stay in the db volume, in old/18 and old/18-dump.sql; both can be deleted once Mastodon works."
+      description: "Postgres 18 → 19 by dump and restore. Mastodon can't save posts while the database is dumped. Loading the dump counts against the apply's --wait (3 minutes by default): give a large database more, such as --wait 2h. 18's data and the dump stay in the db volume, in old/18 (still set read-only by the dump) and old/18-dump.sql; both can be deleted once Mastodon works. If the upgrade was interrupted, the database may refuse to start because restore.sql is still in the volume: restore the backup, or by hand, with the stack stopped, move old/18 back to 18 and delete 19 and restore.sql in the db volume, apply the previous version and run ALTER DATABASE mastodon RESET default_transaction_read_only in it."
       backup: required
       rollback: restore
       steps:
@@ -32,9 +32,10 @@ spec:
         - name: switch to Postgres 19, loading the dump
           deploy: true
           wait: healthy
-        - name: keep the dump with 18's data
+        # The load's last init script moved the dump to old/18-dump.sql.
+        - name: check the dump was loaded
           service: db
-          run: [mv, /var/lib/postgresql/restore.sql, /var/lib/postgresql/old/18-dump.sql]
+          run: [sh, -c, "test ! -e /var/lib/postgresql/restore.sql"]
   images:
     - name: ghcr.io/mastodon/mastodon
       track: minor
