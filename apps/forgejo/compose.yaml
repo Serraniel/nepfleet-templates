@@ -153,7 +153,8 @@ services:
       # something waits for it.
       admin: { condition: service_completed_successfully }
       identity-provider: { condition: service_completed_successfully }
-      dind: { condition: service_started }
+      # The runner exits when the daemon doesn't answer yet.
+      dind: { condition: service_healthy }
     labels:
       # Running and healthy (Docker monitor; no credentials needed).
       kuma.forgejo-runner.docker.name: Forgejo Actions runner
@@ -169,6 +170,11 @@ services:
     environment:
       DOCKER_TLS_CERTDIR: ""
     command: ["dockerd", "--host=tcp://0.0.0.0:2375"]
+    healthcheck:
+      test: ["CMD", "docker", "-H", "tcp://127.0.0.1:2375", "version"]
+      interval: 30s
+      start_period: 2m
+      start_interval: 2s
     networks: [ci]
     labels:
       # Running and healthy (Docker monitor; no credentials needed).
