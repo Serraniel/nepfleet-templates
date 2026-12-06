@@ -54,7 +54,7 @@ x-sure-env: &sure-env
 
 services:
   web:
-    image: ghcr.io/we-promise/sure:0.7.6
+    image: ghcr.io/we-promise/sure:0.7.7
     restart: unless-stopped
     # Migrates the database on start (db:prepare), so it starts before the worker.
     environment: *sure-env
@@ -86,7 +86,7 @@ services:
   # Creates the first account from the inputs once web has migrated the
   # database (setup.rb), then exits; later runs find an account and do nothing.
   setup:
-    image: ghcr.io/we-promise/sure:0.7.6
+    image: ghcr.io/we-promise/sure:0.7.7
     restart: "no"
     command: ["bin/rails", "runner", "/setup/setup.rb"]
     environment:
@@ -100,7 +100,7 @@ services:
 
   # Background jobs: account syncs, imports and market data.
   worker:
-    image: ghcr.io/we-promise/sure:0.7.6
+    image: ghcr.io/we-promise/sure:0.7.7
     restart: unless-stopped
     command: ["bundle", "exec", "sidekiq"]
     environment: *sure-env
