@@ -3251,7 +3251,7 @@
       "homepage": "https://n8n.io",
       "source": "https://github.com/n8n-io/n8n",
       "path": "apps/n8n",
-      "version": "0.3.6",
+      "version": "1.0.0",
       "images": [
         {
           "name": "n8nio/n8n",
@@ -3326,7 +3326,15 @@
           "backup": true
         }
       ],
-      "migrations": [],
+      "migrations": [
+        {
+          "from": ">=0.1.0 <1.0.0",
+          "to": "1.0.0",
+          "description": "n8n 2.x → 3.x and Postgres 18 → 19. Before you upgrade, open Settings → Migration Report in n8n and fix what it lists. Workflows with removed nodes (Function, Function Item, Item Lists, Cron, Interval, HTML Extract, Read/Write Binary File, Read PDF, the legacy OpenAI nodes, Workflow Trigger, AI Agent v1 and others) fail, and published ones stop triggering. Slack Trigger credentials need a signing secret. Changed defaults: unverified community nodes are off (N8N_UNVERIFIED_PACKAGES_ENABLED), Code node tasks time out after 60 seconds (N8N_RUNNERS_TASK_TIMEOUT), Chat Hub is off (N8N_ENABLED_MODULES), and a Content Security Policy applies. The database is dumped and loaded into Postgres 19: n8n can't save changes meanwhile, and if the upgrade runs out of time on a large database, apply again with a longer --wait. Going back means restoring the backup. 18's data and the dump stay in the db volume, in old/18 and old/18-dump.sql; both can be deleted once n8n works.",
+          "backup": "required",
+          "rollback": "restore"
+        }
+      ],
       "requires": {
         "nepfleet": ">=0.4.0"
       }

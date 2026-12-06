@@ -9,10 +9,34 @@ metadata:
   homepage: https://n8n.io
   source: https://github.com/n8n-io/n8n
 spec:
-  version: 0.3.6
+  version: 1.0.0
   requires:
     nepfleet: ">=0.4.0"
   compose: compose.yaml
+  migrations:
+    # Two majors in one step, so no stack needs a path through two
+    # migrations. Postgres 19 can't start on 18's files: 18 dumps the
+    # database into the volume; 19 moves 18's folder to old/, starts in a
+    # folder of its own and loads the dump while it initialises, before n8n
+    # connects (see the db service). The dump first makes the database
+    # read-only, so nothing written after it is lost. n8n 3 then migrates
+    # the database forward on its first start. Any failure goes back to the
+    # backup, Postgres 18 and n8n 2.
+    - from: ">=0.1.0 <1.0.0"
+      to: 1.0.0
+      description: "n8n 2.x → 3.x and Postgres 18 → 19. Before you upgrade, open Settings → Migration Report in n8n and fix what it lists. Workflows with removed nodes (Function, Function Item, Item Lists, Cron, Interval, HTML Extract, Read/Write Binary File, Read PDF, the legacy OpenAI nodes, Workflow Trigger, AI Agent v1 and others) fail, and published ones stop triggering. Slack Trigger credentials need a signing secret. Changed defaults: unverified community nodes are off (N8N_UNVERIFIED_PACKAGES_ENABLED), Code node tasks time out after 60 seconds (N8N_RUNNERS_TASK_TIMEOUT), Chat Hub is off (N8N_ENABLED_MODULES), and a Content Security Policy applies. The database is dumped and loaded into Postgres 19: n8n can't save changes meanwhile, and if the upgrade runs out of time on a large database, apply again with a longer --wait. Going back means restoring the backup. 18's data and the dump stay in the db volume, in old/18 and old/18-dump.sql; both can be deleted once n8n works."
+      backup: required
+      rollback: restore
+      steps:
+        - name: dump Postgres 18
+          service: db
+          run: [sh, -c, "set -e; psql -U n8n -d postgres -v ON_ERROR_STOP=1 -c 'ALTER DATABASE n8n SET default_transaction_read_only = on' -c \"SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'n8n' AND pid <> pg_backend_pid()\"; pg_dump -U n8n -d n8n -f /var/lib/postgresql/restore.sql.part; mv /var/lib/postgresql/restore.sql.part /var/lib/postgresql/restore.sql"]
+        - name: switch to n8n 3 and Postgres 19, loading the dump
+          deploy: true
+          wait: healthy
+        - name: keep the dump with 18's data
+          service: db
+          run: [mv, /var/lib/postgresql/restore.sql, /var/lib/postgresql/old/18-dump.sql]
   botCheck: { service: n8n, port: 5678, allow: ["^/webhook/", "^/webhook-test/", "^/webhook-waiting/", "^/api/v1/"] }
   images:
     - name: n8nio/n8n
