@@ -37,7 +37,8 @@ services:
       - data:/data
     networks: [ingress, default]
     depends_on:
-      db: { condition: service_healthy }
+      # Restarted with a new database, e.g. after a major upgrade loaded it.
+      db: { condition: service_healthy, restart: true }
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/healthz"]
       interval: 30s
