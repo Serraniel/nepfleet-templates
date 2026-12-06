@@ -2789,7 +2789,7 @@
       "homepage": "https://joinmastodon.org",
       "source": "https://github.com/mastodon/mastodon",
       "path": "apps/mastodon",
-      "version": "0.4.0",
+      "version": "1.0.0",
       "images": [
         {
           "name": "ghcr.io/mastodon/mastodon",
@@ -2961,7 +2961,15 @@
       "oidc": {
         "redirect": "/auth/auth/openid_connect/callback"
       },
-      "migrations": [],
+      "migrations": [
+        {
+          "from": ">=0.1.0 <1.0.0",
+          "to": "1.0.0",
+          "description": "Postgres 18 → 19 by dump and restore. Mastodon can't save posts while the database is dumped, and a large database takes a while to load: if the upgrade runs out of time, apply again with a longer --wait. 18's data and the dump stay in the db volume, in old/18 and old/18-dump.sql; both can be deleted once Mastodon works.",
+          "backup": "required",
+          "rollback": "restore"
+        }
+      ],
       "requires": {
         "nepfleet": ">=0.4.0"
       }
