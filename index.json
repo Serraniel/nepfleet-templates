@@ -1887,7 +1887,7 @@
       "homepage": "https://forgejo.org",
       "source": "https://codeberg.org/forgejo/forgejo",
       "path": "apps/forgejo",
-      "version": "0.9.0",
+      "version": "1.0.0",
       "images": [
         {
           "name": "codeberg.org/forgejo/forgejo",
@@ -2075,7 +2075,15 @@
       "oidc": {
         "redirect": "/user/oauth2/${OIDC_NAME}/callback"
       },
-      "migrations": [],
+      "migrations": [
+        {
+          "from": ">=0.1.0 <1.0.0",
+          "to": "1.0.0",
+          "description": "Postgres 18 → 19 by dump and restore. Forgejo can't save changes while the database is dumped, and a large database takes a while to load: if the upgrade runs out of time, apply again with a longer --wait. 18's data and the dump stay in the db volume, in old/18 and old/18-dump.sql; both can be deleted once Forgejo works.",
+          "backup": "required",
+          "rollback": "restore"
+        }
+      ],
       "requires": {
         "nepfleet": ">=0.4.0"
       }
