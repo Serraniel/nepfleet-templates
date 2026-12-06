@@ -133,6 +133,38 @@ def version_of(tag, prefix, suffix):
     return tuple(int(x) for x in m["num"].split("."))
 
 
+# Images whose releases between long-term lines get no patches once the next
+# one is out: only these lines are updates to make. MariaDB's release model:
+# https://mariadb.com/docs/release-notes/community-server/about/release-model
+# (13.3 is the announced next long-term release). Add a line when one is named.
+LONG_TERM = {
+    "library/mariadb": {(10, 6), (10, 11), (11, 4), (11, 8), (12, 3), (13, 3)},
+}
+
+
+def newer_versions(tags, tag, repo):
+    """Versions among tags newer than the pinned tag, in its scheme."""
+    m = VERSION.match(tag or "")
+    if not m:
+        return None, []
+    cur = tuple(int(x) for x in m["num"].split("."))
+    lines = LONG_TERM.get(repo)
+    # Fewer components than the pinned tag means another scheme
+    # (e.g. Jellyfin's 2026110213 date tags next to 10.11.11).
+    # Compared at the pinned tag's own precision: a floating
+    # tag (postgres:18) already follows 18.7, which comes as a
+    # rebuilt digest, not as an update to make. A year next to a
+    # small major is a calendar tag from another scheme too
+    # (hermes-agent's v2026.9.24, from before it moved to SemVer
+    # with v0.21.6), not a newer release.
+    newer = [v for t in tags
+             if (v := version_of(t, m["prefix"], m["suffix"])) and len(v) >= len(cur)
+             and (v[0] >= 1000) == (cur[0] >= 1000)
+             and (lines is None or v[:2] in lines)
+             and v[:len(cur)] > cur]
+    return cur, newer
+
+
 def beyond_track(current, candidate, track):
     """True if candidate is newer than what `track` lets NepFleet apply alone."""
     width = {"major": 0, "minor": 1, "patch": 2}[track]
@@ -181,19 +213,11 @@ def inspect(ref):
     try:
         if not exists(ref):
             return {"missing": True}
-        _, _, tag, _ = parse_ref(ref)
+        _, repo, tag, _ = parse_ref(ref)
         m = VERSION.match(tag or "")
         if not m:
             return {}
-        cur = tuple(int(x) for x in m["num"].split("."))
-        # Fewer components than the pinned tag means another scheme
-        # (e.g. Jellyfin's 2026110213 date tags next to 10.11.11).
-        # Compared at the pinned tag's own precision: a floating
-        # tag (postgres:18) already follows 18.7, which comes as a
-        # rebuilt digest, not as an update to make.
-        newer = [v for t in list_tags(ref)
-                 if (v := version_of(t, m["prefix"], m["suffix"])) and len(v) >= len(cur)
-                 and v[:len(cur)] > cur]
+        cur, newer = newer_versions(list_tags(ref), tag, repo)
         if not newer:
             return {}
         latest = max(newer)
