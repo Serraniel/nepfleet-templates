@@ -3901,7 +3901,7 @@
       "homepage": "https://docs.paperless-ngx.com",
       "source": "https://github.com/paperless-ngx/paperless-ngx",
       "path": "apps/paperless",
-      "version": "0.6.0",
+      "version": "1.0.0",
       "images": [
         {
           "name": "ghcr.io/paperless-ngx/paperless-ngx",
@@ -4027,7 +4027,15 @@
       "oidc": {
         "redirect": "/accounts/oidc/sso/login/callback/"
       },
-      "migrations": [],
+      "migrations": [
+        {
+          "from": ">=0.1.0 <1.0.0",
+          "to": "1.0.0",
+          "description": "Postgres 18 → 19 by dump and restore. Paperless can't save changes while the database is dumped, and a large database takes a while to load: if the upgrade runs out of time, apply again with a longer --wait. 18's data and the dump stay in the db volume, in old/18 and old/18-dump.sql; both can be deleted once Paperless works.",
+          "backup": "required",
+          "rollback": "restore"
+        }
+      ],
       "requires": {
         "nepfleet": ">=0.4.0"
       }
