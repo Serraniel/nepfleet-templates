@@ -2079,7 +2079,7 @@
         {
           "from": ">=0.1.0 <1.0.0",
           "to": "1.0.0",
-          "description": "Postgres 18 → 19 by dump and restore. Forgejo can't save changes while the database is dumped, and a large database takes a while to load: if the upgrade runs out of time, apply again with a longer --wait. 18's data and the dump stay in the db volume, in old/18 and old/18-dump.sql; both can be deleted once Forgejo works.",
+          "description": "Postgres 18 → 19 by dump and restore. Forgejo can't save changes while the database is dumped. Loading the dump counts against the apply's --wait (3 minutes by default): give a large database more, such as --wait 1h. 18's data and the dump stay in the db volume, in old/18 (still set read-only by the dump) and old/18-dump.sql; both can be deleted once Forgejo works. If the upgrade was interrupted, the database may refuse to start because restore.sql is still in the volume: restore the backup, or by hand, with the stack stopped, move old/18 back to 18 and delete 19 and restore.sql in the db volume, apply the previous version and run ALTER DATABASE forgejo RESET default_transaction_read_only in it.",
           "backup": "required",
           "rollback": "restore"
         }
