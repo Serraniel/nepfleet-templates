@@ -191,8 +191,12 @@ def inspect(ref):
         # Compared at the pinned tag's own precision: a floating
         # tag (postgres:18) already follows 18.7, which comes as a
         # rebuilt digest, not as an update to make.
+        # A year next to a small major is a calendar tag from another
+        # scheme too (hermes-agent's v2026.9.24, from before it moved to
+        # SemVer with v0.21.6), not a newer release.
         newer = [v for t in list_tags(ref)
                  if (v := version_of(t, m["prefix"], m["suffix"])) and len(v) >= len(cur)
+                 and (v[0] >= 1000) == (cur[0] >= 1000)
                  and v[:len(cur)] > cur]
         if not newer:
             return {}
