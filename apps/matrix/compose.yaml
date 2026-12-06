@@ -53,7 +53,7 @@ services:
       synapse: { condition: service_healthy }
 
   element:
-    image: vectorim/element-web:v1.12.35
+    image: vectorim/element-web:v1.12.36
     restart: unless-stopped
     volumes:
       - ./config/element.json:/app/config.json:ro
