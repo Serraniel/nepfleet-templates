@@ -27,7 +27,8 @@ services:
       - data:/home/node/.n8n
     networks: [ingress, default]
     depends_on:
-      db: { condition: service_healthy }
+      # Restarted with a new database, e.g. after a major upgrade loaded it.
+      db: { condition: service_healthy, restart: true }
     healthcheck:
       test: ["CMD", "wget", "-qO", "/dev/null", "http://localhost:5678/healthz"]
       interval: 15s
