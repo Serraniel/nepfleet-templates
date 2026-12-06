@@ -2632,7 +2632,7 @@
         {
           "from": ">=0.1.0 <1.0.0",
           "to": "1.0.0",
-          "description": "Postgres 14 → 18 with pg_upgrade, Immich's documented major upgrade. The database is copied to 18/ in the db volume and the old one is kept as 14.bak: the volume needs room for a second copy, and 14.bak can be deleted once Immich works. Immich rebuilds its search indexes on its next start, so smart search and faces may be slow for a while. A large database takes a while to copy: if the upgrade runs out of time, apply again with a longer --wait. If it stops because the database still uses pgvecto.rs, Immich hasn't finished its move to VectorChord: nothing has changed, start it once more on this template's 0.x version, then upgrade.",
+          "description": "Postgres 14 → 18 with pg_upgrade, Immich's documented major upgrade. The database is copied to 18/ in the db volume and the old one is kept as 14.bak: the volume needs room for a second copy, and 14.bak can be deleted once Immich works. Immich rebuilds its search indexes on its next start, so smart search and faces may be slow for a while. The copy counts against the apply's --wait (3 minutes by default): give a large database more, such as --wait 1h. An interrupted copy is started again on the next apply; to go back by hand instead, follow the database-upgrade container's log (delete 18, move 14.bak's contents back) or restore the backup. If it stops because the database still uses pgvecto.rs, Immich hasn't finished its move to VectorChord: nothing has changed, start it once more on this template's 0.x version, then upgrade.",
           "backup": "required",
           "rollback": "restore"
         }
