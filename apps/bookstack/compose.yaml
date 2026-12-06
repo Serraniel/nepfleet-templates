@@ -72,14 +72,16 @@ services:
       db: { condition: service_healthy }
 
   db:
-    image: mariadb:11.8
+    # MariaDB's long-term release. The rolling releases in between (13.0,
+    # 13.1, ...) get no patches once the next one is out.
+    image: mariadb:12.3
     restart: unless-stopped
     environment:
       MARIADB_DATABASE: bookstack
       MARIADB_USER: bookstack
       MARIADB_PASSWORD: ${DB_PASSWORD}
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
-      MARIADB_AUTO_UPGRADE: "1"   # minor upgrades run mariadb-upgrade on start
+      MARIADB_AUTO_UPGRADE: "1"   # upgrades run mariadb-upgrade on start
     volumes:
       - db:/var/lib/mysql
     healthcheck:
