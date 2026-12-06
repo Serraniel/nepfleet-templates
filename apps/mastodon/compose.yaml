@@ -89,6 +89,10 @@ services:
     depends_on:
       setup:
         condition: service_completed_successfully
+      # Restarted with a new database, e.g. after a major upgrade loaded it.
+      db:
+        condition: service_healthy
+        restart: true
     volumes:
       - media:/mastodon/public/system
       - vapid:/vapid:ro
@@ -118,6 +122,10 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+      # Restarted with a new database, e.g. after a major upgrade loaded it.
+      db:
+        condition: service_healthy
+        restart: true
     networks: [default, ingress]
     healthcheck:
       test: ["CMD-SHELL", "curl -s --noproxy localhost localhost:4000/api/v1/streaming/health | grep -q OK"]
@@ -143,6 +151,10 @@ services:
     depends_on:
       setup:
         condition: service_completed_successfully
+      # Restarted with a new database, e.g. after a major upgrade loaded it.
+      db:
+        condition: service_healthy
+        restart: true
     volumes:
       - media:/mastodon/public/system
       - vapid:/vapid:ro
