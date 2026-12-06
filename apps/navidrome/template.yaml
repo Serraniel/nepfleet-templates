@@ -9,12 +9,13 @@ metadata:
   homepage: https://www.navidrome.org
   source: https://github.com/navidrome/navidrome
 spec:
-  version: 0.3.3
+  version: 0.4.0
   compose: compose.yaml
   web: { service: navidrome, port: 4533 }   # also reachable on a LAN port (access mode port)
   botCheck: { allow: ["^/rest/", "^/ping"] }
   images:
-    - name: deluan/navidrome
+    # The official image since 0.65; deluan/navidrome gets the same tags.
+    - name: navidrome/navidrome
       track: patch   # pre-1.0
   supports: { swarm: true, arm64: true, ingress: true, monitoring: true, dashboard: true, logs: true, autoUpdate: true, backup: true }
   inputs:
