@@ -1,6 +1,6 @@
 services:
   mealie:
-    image: ghcr.io/mealie-recipes/mealie:v3.31.0
+    image: ghcr.io/mealie-recipes/mealie:v3.32.0
     restart: unless-stopped
     # Mealie creates its admin as changeme@example.com / MyPassword and has no
     # setting for it. setup.py runs next to Mealie, waits until it answers and,
