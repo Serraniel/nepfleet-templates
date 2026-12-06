@@ -18,13 +18,13 @@ spec:
     # migrations. Postgres 19 can't start on 18's files: 18 dumps the
     # database into the volume; 19 moves 18's folder to old/, starts in a
     # folder of its own and loads the dump while it initialises, before n8n
-    # connects (see the db service). The dump first makes the database
+    # connects, then moves it to old/18-dump.sql (see the db service). The dump first makes the database
     # read-only, so nothing written after it is lost. n8n 3 then migrates
     # the database forward on its first start. Any failure goes back to the
     # backup, Postgres 18 and n8n 2.
     - from: ">=0.1.0 <1.0.0"
       to: 1.0.0
-      description: "n8n 2.x → 3.x and Postgres 18 → 19. Before you upgrade, open Settings → Migration Report in n8n and fix what it lists. Workflows with removed nodes (Function, Function Item, Item Lists, Cron, Interval, HTML Extract, Read/Write Binary File, Read PDF, the legacy OpenAI nodes, Workflow Trigger, AI Agent v1 and others) fail, and published ones stop triggering. Slack Trigger credentials need a signing secret. Changed defaults: unverified community nodes are off (N8N_UNVERIFIED_PACKAGES_ENABLED), Code node tasks time out after 60 seconds (N8N_RUNNERS_TASK_TIMEOUT), Chat Hub is off (N8N_ENABLED_MODULES), and a Content Security Policy applies. The database is dumped and loaded into Postgres 19: n8n can't save changes meanwhile, and if the upgrade runs out of time on a large database, apply again with a longer --wait. Going back means restoring the backup. 18's data and the dump stay in the db volume, in old/18 and old/18-dump.sql; both can be deleted once n8n works."
+      description: "n8n 2.x → 3.x and Postgres 18 → 19. Before you upgrade, open Settings → Migration Report in n8n and fix what it lists. Workflows with removed nodes (Function, Function Item, Item Lists, Cron, Interval, HTML Extract, Read/Write Binary File, Read PDF, the legacy OpenAI nodes, Workflow Trigger, AI Agent v1 and others) fail, and published ones stop triggering. Slack Trigger credentials need a signing secret. Changed defaults: unverified community nodes are off (N8N_UNVERIFIED_PACKAGES_ENABLED), Code node tasks time out after 60 seconds (N8N_RUNNERS_TASK_TIMEOUT), Chat Hub is off (N8N_ENABLED_MODULES), and a Content Security Policy applies. The database is dumped and loaded into Postgres 19, then n8n 3 migrates it: n8n can't save changes meanwhile, and both count against the apply's --wait (3 minutes by default): give a large database more, such as --wait 1h. Going back means restoring the backup. 18's data and the dump stay in the db volume, in old/18 (still set read-only by the dump) and old/18-dump.sql; both can be deleted once n8n works. If the upgrade was interrupted, the database may refuse to start because restore.sql is still in the volume: restore the backup. Going back by hand only works if n8n 3 never started on the new database: with the stack stopped, move old/18 back to 18 and delete 19 and restore.sql in the db volume, apply the previous version and run ALTER DATABASE n8n RESET default_transaction_read_only in it."
       backup: required
       rollback: restore
       steps:
@@ -34,9 +34,10 @@ spec:
         - name: switch to n8n 3 and Postgres 19, loading the dump
           deploy: true
           wait: healthy
-        - name: keep the dump with 18's data
+        # The load's last init script moved the dump to old/18-dump.sql.
+        - name: check the dump was loaded
           service: db
-          run: [mv, /var/lib/postgresql/restore.sql, /var/lib/postgresql/old/18-dump.sql]
+          run: [sh, -c, "test ! -e /var/lib/postgresql/restore.sql"]
   botCheck: { service: n8n, port: 5678, allow: ["^/webhook/", "^/webhook-test/", "^/webhook-waiting/", "^/api/v1/"] }
   images:
     - name: n8nio/n8n
