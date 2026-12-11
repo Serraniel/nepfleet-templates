@@ -270,6 +270,10 @@ def deploy_swarm(nf, names):
                 failed.append(name)
                 ps = run("docker", "stack", "ps", stack, "--no-trunc", "--format", "{{.Name}} {{.CurrentState}} {{.Error}}", check=False)
                 print(ps.stdout + ps.stderr)
+                # A task's error is only its exit code: the services' own words are why.
+                for svc in run("docker", "stack", "services", stack, "--format", "{{.Name}}", check=False).stdout.split():
+                    logs = run("docker", "service", "logs", "--no-trunc", "--tail", "25", svc, check=False)
+                    print(f"--- {svc}\n{logs.stdout}{logs.stderr}")
         finally:
             run("docker", "stack", "rm", stack, check=False)
             stack_gone(stack)
