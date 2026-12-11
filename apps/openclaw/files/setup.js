@@ -13,7 +13,36 @@
 // NepFleet would fill them in when it renders the file.
 
 const fs = require("node:fs");
+const path = require("node:path");
 const { spawnSync } = require("node:child_process");
+
+// Onboarding fails while a gateway has the state open, and swarm starts both
+// at once. So the gateway runs this with "wait" first, until setup has
+// finished for the keys the stack has now. The file holds their names only.
+const doneFile = path.join(process.env.OPENCLAW_STATE_DIR, ".nepfleet-setup");
+const setupFor = ["ANTHROPIC_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY", "TELEGRAM_BOT_TOKEN"]
+    .filter((name) => process.env[name])
+    .join(",") + "\n";
+
+function isDone() {
+    try {
+        return fs.readFileSync(doneFile, "utf8") === setupFor;
+    } catch (e) {
+        return false;
+    }
+}
+
+if (process.argv[2] === "wait") {
+    if (!isDone()) {
+        console.log("waiting until setup is done");
+    }
+    const timer = setInterval(() => {
+        if (isDone()) {
+            clearInterval(timer);
+        }
+    }, 1000);
+    return; // allowed here: a CommonJS module is a function
+}
 
 function openclaw(...args) {
     const res = spawnSync(process.execPath, ["dist/index.js", ...args], { stdio: "inherit" });
@@ -86,3 +115,5 @@ if (process.env.TELEGRAM_BOT_TOKEN) {
         console.log("Telegram: only " + allowed.join(", ") + " may write");
     }
 }
+
+fs.writeFileSync(doneFile, setupFor);

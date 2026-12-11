@@ -9,7 +9,7 @@ metadata:
   homepage: https://openclaw.ai
   source: https://github.com/openclaw/openclaw
 spec:
-  version: 0.2.0
+  version: 0.2.1
   compose: compose.yaml
   images:
     - name: ghcr.io/openclaw/openclaw

@@ -50,10 +50,12 @@ services:
       - no-new-privileges:true
     environment: *openclaw-env
     # --allow-unconfigured: stacks made before setup existed may have no
-    # configuration yet.
-    command: ["node", "dist/index.js", "gateway", "--allow-unconfigured", "--bind", "loopback", "--port", "18789"]
+    # configuration yet. Swarm ignores depends_on, and setup can't work while
+    # the gateway runs: wait for it here.
+    command: ["sh", "-c", "node /setup/setup.js wait && exec node dist/index.js gateway --allow-unconfigured --bind loopback --port 18789"]
     volumes:
       - data:/home/node/.openclaw
+      - ./setup:/setup:ro
     depends_on:
       setup: { condition: service_completed_successfully }
     healthcheck:
@@ -61,7 +63,7 @@ services:
       interval: 30s
       timeout: 5s
       retries: 5
-      start_period: 30s
+      start_period: 120s   # it may wait for setup
     labels:
       docker-volume-backup.stop-during-backup: "true"   # consistent copy of its state
 
