@@ -1,0 +1,63 @@
+apiVersion: nepfleet/v1alpha1
+kind: Template
+metadata:
+  name: metamcp
+  title: MetaMCP
+  description: "One gateway for many MCP servers: groups them into namespaces and serves each to AI clients through one endpoint, with API keys or OAuth. This is Umbrella IT Group's maintained fork; the original project was archived in November 2026. The administrator comes from the inputs, and sign-up is closed. Register your MCP servers in its web UI, then create a namespace, an endpoint and an API key. Back up this stack's secrets with the fleet's: TOKEN_KEY encrypts the tokens of your MCP servers, which are unreadable without it."
+  tier: app
+  category: ai
+  homepage: https://github.com/Umbrella-IT-Group/metamcp
+  source: https://github.com/Umbrella-IT-Group/metamcp
+spec:
+  version: 0.1.0
+  requires:
+    nepfleet: ">=0.4.0"
+  compose: compose.yaml
+  web: { service: metamcp, port: 12008 }
+  botCheck: { supported: false }   # its visitors are MCP clients, and it sets a proxy header of its own
+  images:
+    # No releases, only a tag per commit: scripts/images.py reports when the
+    # fork's latest has moved on. Read its UPGRADING.md before changing the tag.
+    - name: ghcr.io/umbrella-it-group/metamcp
+      track: patch
+    - name: postgres
+      track: minor
+  supports: { swarm: true, ingress: true, monitoring: true, dashboard: true, logs: true, autoUpdate: true, backup: true, sso: true }   # no arm64 image
+  oidc: { redirect: /api/auth/callback/oidc }
+  inputs:
+    - name: DOMAIN
+      type: hostname
+      title: Domain
+      required: true
+    - name: ADMIN_EMAIL
+      type: email
+      title: Administrator email
+      description: You sign in with it. The account is created on the first start.
+      required: true
+    - name: ADMIN_PASSWORD
+      type: secret
+      title: Administrator password
+      description: "At least 14 characters: MetaMCP doesn't start with a shorter one. Only used when the account is created; change it later in MetaMCP."
+      pattern: '^.{14,}$'
+      required: true
+    - name: ALLOW_STDIO_SERVERS
+      type: bool
+      title: Allow MCP servers that run as commands (npx, uvx)
+      description: "Off: only MCP servers reached over HTTP or SSE. On: administrators can also register servers that are started as a command. Those run inside MetaMCP's own container, next to its database password and stored tokens, so only add ones you trust."
+      default: "false"
+    - name: CLOSE_SSO_SIGNUP
+      type: bool
+      title: Only existing accounts can sign in through the identity provider
+      description: "With sign-on. On: people need an account with the same email. Off: the provider's users get an account on their first sign-in, as members without administrator rights."
+      default: "true"
+  generate:
+    - { name: DB_PASSWORD, kind: secret, length: 32, encoding: alnum }
+    # What the running gateway uses: a role that can't rewrite the audit log.
+    - { name: DB_RUNTIME_PASSWORD, kind: secret, length: 32, encoding: alnum }
+    - { name: AUTH_SECRET, kind: secret, length: 64, encoding: hex }
+    # Encrypts the stored tokens of MCP servers: base64 of exactly 32 bytes,
+    # which is 43 characters. Losing it makes them unreadable.
+    - { name: TOKEN_KEY, kind: secret, length: 43, encoding: base64url }
+  volumes:
+    - { name: db, backup: true }
+    - { name: home, backup: false }   # npm and uv caches

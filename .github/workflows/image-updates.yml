@@ -30,7 +30,10 @@ jobs:
           jq -c '.[] | select(.beyondTrack == true)' report.json | while read -r e; do
             tpl=$(jq -r .template <<<"$e"); ref=$(jq -r .ref <<<"$e"); latest=$(jq -r .latest <<<"$e"); track=$(jq -r .track <<<"$e")
             title="${tpl}: ${ref%%:*} ${latest} available"
-            if gh issue list --state all --label image-update --search "in:title \"$title\"" --json title -q '.[].title' | grep -qxF "$title"; then
+            # A closed issue settles that version. Images without versions share
+            # one title for every build, so only an open issue counts for them.
+            state=$(jq -r 'if .commitTagged then "open" else "all" end' <<<"$e")
+            if gh issue list --state "$state" --label image-update --search "in:title \"$title\"" --json title -q '.[].title' | grep -qxF "$title"; then
               echo "exists: $title"; continue
             fi
             gh issue create --label image-update --title "$title" --body "$(printf '%s\n' \
