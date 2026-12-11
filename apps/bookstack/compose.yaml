@@ -1,6 +1,6 @@
 services:
   bookstack:
-    image: lscr.io/linuxserver/bookstack:26.09.3
+    image: lscr.io/linuxserver/bookstack:26.12.20261208
     restart: unless-stopped
     environment:
       PUID: "1000"
@@ -43,7 +43,7 @@ services:
   # The image links Laravel's cache and log paths into /config; this one-shot
   # makes them in its own throwaway layer and leaves BookStack's volume alone.
   setup:
-    image: lscr.io/linuxserver/bookstack:26.09.3
+    image: lscr.io/linuxserver/bookstack:26.12.20261208
     restart: "no"
     entrypoint: ["/bin/sh", "-c"]
     command:
