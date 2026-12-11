@@ -170,8 +170,9 @@ def deploy(nf, names):
                     check_stays_up(name)
                     check_metrics(name)
                     check_bot_check(name)
-                    if name in AFTER_DEPLOY:
-                        AFTER_DEPLOY[name]()
+                    after = template_check(name)
+                    if after:
+                        after()
                         print("ok   " + name + " works")
                 except SystemExit as e:
                     print(e)
@@ -258,9 +259,10 @@ def deploy_swarm(nf, names):
                     ok = False
                 label = run("docker", "node", "ls", "--filter", f"node.label=nepfleet.data.{stack}", "-q").stdout.strip()
                 print(f"data node for {stack}: {label or '(none: no local volumes)'}")
-            if ok and name in AFTER_DEPLOY_SWARM:
+            after = template_check(name, swarm=True)
+            if ok and after:
                 try:
-                    AFTER_DEPLOY_SWARM[name]()
+                    after()
                     print("ok   " + name + " works (swarm)")
                 except SystemExit as e:
                     print(e)
@@ -888,19 +890,6 @@ def check_garage():
         raise SystemExit(f"garage: an object didn't round-trip:\n{out.stdout}{out.stderr}")
 
 
-def check_loki():
-    """Logs from this host's containers must arrive in Loki, labelled by stack."""
-    url = f"http://{stack_name('loki')}-loki-1:3100/loki/api/v1/query_range?limit=5&query=%7Bstack%3D~%22.%2B%22%7D"
-    out = ""
-    for _ in range(24):
-        out = run("docker", "run", "--rm", "--network", NETWORK, ALPINE, "wget", "-qO-", url, check=False).stdout
-        if '"values":[[' in out:
-            return
-        time.sleep(5)
-    logs = run("docker", "logs", "--tail", "30", stack_name("loki") + "-alloy-1", check=False)
-    raise SystemExit(f"loki: no logs arrived:\n{out[:500]}\n{logs.stdout}{logs.stderr}")
-
-
 def check_prometheus():
     """Ready says little: it must really scrape this host, and find services by label."""
     c = stack_name("prometheus") + "-prometheus-1"
@@ -1010,9 +999,26 @@ def check_openbao():
 
 
 # Checks beyond "healthy", for templates where that proves little.
-AFTER_DEPLOY = {"homepage": check_homepage_compose, "open-webui": check_open_webui, "authelia": check_authelia, "openbao": check_openbao, "homeassistant": check_homeassistant, "backrest": check_backrest, "adguard-home": check_adguard_home, "bookstack": check_bookstack, "immich": check_immich, "sweetcaptcha": check_sweetcaptcha, "opencloud": check_opencloud, "forgejo": check_forgejo, "homebox": check_homebox, "loki": check_loki, "mealie": check_mealie, "garage": check_garage, "fail2ban": check_fail2ban, "dozzle": check_dozzle, "prometheus": check_prometheus, "pihole": check_pihole, "sure": check_sure, "beszel": check_beszel}
+AFTER_DEPLOY = {"homepage": check_homepage_compose, "open-webui": check_open_webui, "authelia": check_authelia, "openbao": check_openbao, "homeassistant": check_homeassistant, "backrest": check_backrest, "adguard-home": check_adguard_home, "bookstack": check_bookstack, "immich": check_immich, "sweetcaptcha": check_sweetcaptcha, "opencloud": check_opencloud, "forgejo": check_forgejo, "homebox": check_homebox, "mealie": check_mealie, "garage": check_garage, "fail2ban": check_fail2ban, "dozzle": check_dozzle, "prometheus": check_prometheus, "pihole": check_pihole, "sure": check_sure, "beszel": check_beszel}
 # The same for swarm stacks, run by deploy-swarm.
 AFTER_DEPLOY_SWARM = {"homepage": check_homepage_swarm}
+
+
+# A template's own checks, beyond the shared ones: scripts/checks/<name>.py
+# defines after_deploy() and, for swarm, after_deploy_swarm(). It runs with
+# this script's helpers. Changing it tests that template only, unlike a
+# change to this script. The tables above are what hasn't moved there yet.
+CHECKS = ROOT / "scripts" / "checks"
+
+
+def template_check(name, swarm=False):
+    """The check for a deployed template, or None."""
+    path = CHECKS / f"{name}.py"
+    if path.is_file():
+        scope = dict(globals())
+        exec(compile(path.read_text(), str(path), "exec"), scope)  # noqa: S102 # this repository's own file
+        return scope.get("after_deploy_swarm" if swarm else "after_deploy")
+    return (AFTER_DEPLOY_SWARM if swarm else AFTER_DEPLOY).get(name)
 
 
 # Changing these can affect every template, so all of them are tested again.
@@ -1031,6 +1037,7 @@ def changed_templates(base):
     if any(f in SHARED for f in files):
         return None
     names = {f.split("/")[1] for f in files if f.split("/")[0] in ("apps", "system") and f.count("/") >= 2}
+    names |= {Path(f).stem for f in files if f.startswith("scripts/checks/") and f.endswith(".py")}
     if "scripts/test-values.json" in files:
         before = run("git", "show", f"{base}:scripts/test-values.json", cwd=ROOT, check=False)
         if before.returncode != 0:
