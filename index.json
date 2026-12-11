@@ -3722,7 +3722,7 @@
       "homepage": "https://openclaw.ai",
       "source": "https://github.com/openclaw/openclaw",
       "path": "apps/openclaw",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "images": [
         {
           "name": "ghcr.io/openclaw/openclaw",
