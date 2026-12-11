@@ -1,0 +1,108 @@
+services:
+  metamcp:
+    # The fork publishes no version tags: this is the tag of one commit.
+    image: ghcr.io/umbrella-it-group/metamcp:371b4feba892d11921395169c11a3ee31ce77d33
+    restart: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      NODE_ENV: production
+      APP_URL: ${NEPFLEET_URL}
+      NEXT_PUBLIC_APP_URL: ${NEPFLEET_URL}
+      BETTER_AUTH_SECRET: ${AUTH_SECRET}
+      # Encrypts the tokens of MCP servers. The name is historical: it isn't
+      # only for Microsoft 365, and without it no token can be saved.
+      M365_TOKEN_KEK: ${TOKEN_KEY}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: metamcp
+      # Used for migrations on start only; the gateway then runs as a role that
+      # isn't a superuser and can't rewrite the audit log.
+      DATABASE_URL: postgresql://metamcp:${DB_PASSWORD}@db:5432/metamcp
+      METAMCP_RUNTIME_DB_PASSWORD: ${DB_RUNTIME_PASSWORD}
+      # The administrator from the stack's inputs, made on the first start.
+      # Sign-up stays closed. No namespace or endpoint is made here: an endpoint
+      # only exists once the administrator creates it.
+      BOOTSTRAP_USER_EMAIL: ${ADMIN_EMAIL}
+      BOOTSTRAP_USER_PASSWORD: ${ADMIN_PASSWORD}
+      METAMCP_ADMIN_EMAIL: ${ADMIN_EMAIL}
+      # Stop, rather than run without the administrator, when that fails.
+      BOOTSTRAP_FAIL_HARD: "true"
+      BOOTSTRAP_DISABLE_REGISTRATION_UI: "true"
+      BOOTSTRAP_DISABLE_REGISTRATION_SSO: ${CLOSE_SSO_SIGNUP}
+      ALLOW_STDIO_SERVERS: ${ALLOW_STDIO_SERVERS}
+      # localhost in an MCP server's address means this container, not the host.
+      TRANSFORM_LOCALHOST_TO_DOCKER_INTERNAL: "false"
+      # Sign-in through the stack's sign-on, when it has one (the provider is
+      # only registered with a client ID).
+      OIDC_CLIENT_ID: ${NEPFLEET_OIDC_CLIENT_ID}
+      OIDC_CLIENT_SECRET: ${NEPFLEET_OIDC_CLIENT_SECRET}
+      OIDC_DISCOVERY_URL: ${NEPFLEET_OIDC_ISSUER}/.well-known/openid-configuration
+      OIDC_SCOPES: ${NEPFLEET_OIDC_SCOPES:-openid email profile}
+      BRANDING_PRODUCT_NAME: MetaMCP
+      BRANDING_ORG_NAME: MetaMCP
+      NEXT_TELEMETRY_DISABLED: "1"
+      TZ: ${TZ}
+    volumes:
+      # What npx and uvx download, so command servers start fast after an update.
+      - home:/home/nextjs
+    networks: [ingress, default]
+    depends_on:
+      # Restarted with a new database, e.g. after a major upgrade loaded it.
+      db: { condition: service_healthy, restart: true }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:12008/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+      start_interval: 3s
+    labels:
+      caddy: ${DOMAIN}
+      caddy.reverse_proxy: "{{upstreams 12008}}"
+      # MetaMCP limits failed sign-ins per client by this header, and not at all
+      # without it. Caddy always sets it, so a client can't send its own.
+      caddy.reverse_proxy.header_up: "CF-Connecting-IP {client_ip}"
+      kuma.metamcp.http.name: MetaMCP
+      kuma.metamcp.http.parent_name: metamcp-stack
+      kuma.metamcp-stack.group.name: MetaMCP
+      kuma.metamcp.http.url: ${NEPFLEET_URL}/health
+      homepage.group: AI
+      homepage.name: MetaMCP
+      homepage.description: Gateway for MCP servers
+      homepage.icon: metamcp.png
+      homepage.href: ${NEPFLEET_URL}
+
+  db:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: metamcp
+      POSTGRES_USER: metamcp
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "metamcp", "-d", "metamcp"]
+      interval: 10s
+      start_period: 60s
+      start_interval: 2s
+    labels:
+      docker-volume-backup.stop-during-backup: "true"   # consistent database copy
+      # Running and healthy (Docker monitor; no credentials needed).
+      kuma.metamcp-db.docker.name: MetaMCP database
+      kuma.metamcp-db.docker.docker_container: ${NEPFLEET_STACK}-db-1
+      kuma.metamcp-db.docker.docker_host_name: nepfleet-docker
+      kuma.metamcp-db.docker.parent_name: metamcp-stack
+
+volumes:
+  db:
+  home:
+
+networks:
+  default:
+  ingress:
+    name: ${NEPFLEET_INGRESS_NETWORK}
+    external: true

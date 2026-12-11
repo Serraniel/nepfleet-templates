@@ -3198,6 +3198,119 @@
       }
     },
     {
+      "name": "metamcp",
+      "title": "MetaMCP",
+      "description": "One gateway for many MCP servers: groups them into namespaces and serves each to AI clients through one endpoint, with API keys or OAuth. This is Umbrella IT Group's maintained fork; the original project was archived in November 2026. The administrator comes from the inputs, and sign-up is closed. Register your MCP servers in its web UI, then create a namespace, an endpoint and an API key. Back up this stack's secrets with the fleet's: TOKEN_KEY encrypts the tokens of your MCP servers, which are unreadable without it.",
+      "tier": "app",
+      "category": "ai",
+      "homepage": "https://github.com/Umbrella-IT-Group/metamcp",
+      "source": "https://github.com/Umbrella-IT-Group/metamcp",
+      "path": "apps/metamcp",
+      "version": "0.1.0",
+      "images": [
+        {
+          "name": "ghcr.io/umbrella-it-group/metamcp",
+          "track": "patch"
+        },
+        {
+          "name": "postgres",
+          "track": "minor"
+        }
+      ],
+      "supports": {
+        "swarm": true,
+        "arm64": false,
+        "ingress": true,
+        "monitoring": true,
+        "statusPage": false,
+        "dashboard": true,
+        "logs": true,
+        "autoUpdate": true,
+        "backup": true,
+        "sso": true,
+        "metrics": false
+      },
+      "inputs": [
+        {
+          "name": "DOMAIN",
+          "type": "hostname",
+          "title": "Domain",
+          "required": true
+        },
+        {
+          "name": "ADMIN_EMAIL",
+          "type": "email",
+          "title": "Administrator email",
+          "description": "You sign in with it. The account is created on the first start.",
+          "required": true
+        },
+        {
+          "name": "ADMIN_PASSWORD",
+          "type": "secret",
+          "title": "Administrator password",
+          "description": "At least 14 characters: MetaMCP doesn't start with a shorter one. Only used when the account is created; change it later in MetaMCP.",
+          "required": true,
+          "pattern": "^.{14,}$"
+        },
+        {
+          "name": "ALLOW_STDIO_SERVERS",
+          "type": "bool",
+          "title": "Allow MCP servers that run as commands (npx, uvx)",
+          "description": "Off: only MCP servers reached over HTTP or SSE. On: administrators can also register servers that are started as a command. Those run inside MetaMCP's own container, next to its database password and stored tokens, so only add ones you trust.",
+          "default": "false"
+        },
+        {
+          "name": "CLOSE_SSO_SIGNUP",
+          "type": "bool",
+          "title": "Only existing accounts can sign in through the identity provider",
+          "description": "With sign-on. On: people need an account with the same email. Off: the provider's users get an account on their first sign-in, as members without administrator rights.",
+          "default": "true"
+        }
+      ],
+      "generate": [
+        {
+          "name": "DB_PASSWORD",
+          "kind": "secret",
+          "length": 32,
+          "encoding": "alnum"
+        },
+        {
+          "name": "DB_RUNTIME_PASSWORD",
+          "kind": "secret",
+          "length": 32,
+          "encoding": "alnum"
+        },
+        {
+          "name": "AUTH_SECRET",
+          "kind": "secret",
+          "length": 64,
+          "encoding": "hex"
+        },
+        {
+          "name": "TOKEN_KEY",
+          "kind": "secret",
+          "length": 43,
+          "encoding": "base64url"
+        }
+      ],
+      "volumes": [
+        {
+          "name": "db",
+          "backup": true
+        },
+        {
+          "name": "home"
+        }
+      ],
+      "oidc": {
+        "redirect": "/api/auth/callback/oidc"
+      },
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
+    },
+    {
       "name": "metube",
       "title": "MeTube (yt-dlp web UI)",
       "description": "Download videos and audio with yt-dlp from the browser, behind a sign-in (the user and password set here). MeTube has no login of its own, so Caddy asks for it (basic auth); on a LAN port (access mode port) there is none.",

@@ -142,6 +142,26 @@ LONG_TERM = {
 }
 
 
+# Images without version tags, pinned by the tag of one commit: an update is
+# there when the named tag no longer points at the pinned image.
+COMMIT_TAGGED = {"umbrella-it-group/metamcp": "latest"}
+
+
+def digest_of(registry, repo, reference):
+    """The digest a tag points at."""
+    with _request(f"https://{registry}/v2/{repo}/manifests/{reference}", registry, repo, method="HEAD") as r:
+        digest = r.headers.get("Docker-Content-Digest")
+    if not digest:
+        raise ValueError(f"{repo}:{reference}: the registry sent no digest")
+    return digest
+
+
+def newer_build(ref, digest=digest_of):
+    """For a commit-tagged image: True when a newer build than ref is out."""
+    registry, repo, tag, pinned = parse_ref(ref)
+    return digest(registry, repo, COMMIT_TAGGED[repo]) != (pinned or digest(registry, repo, tag))
+
+
 def newer_versions(tags, tag, repo):
     """Versions among tags newer than the pinned tag, in its scheme."""
     m = VERSION.match(tag or "")
@@ -214,6 +234,8 @@ def inspect(ref):
         if not exists(ref):
             return {"missing": True}
         _, repo, tag, _ = parse_ref(ref)
+        if repo in COMMIT_TAGGED:
+            return {"newerBuild": newer_build(ref)}
         m = VERSION.match(tag or "")
         if not m:
             return {}
@@ -242,6 +264,9 @@ def check(strict):
                 entry["error"] = "tag not found"
             elif "error" in info:
                 entry["error"] = info["error"]
+            elif info.get("newerBuild"):
+                # No version to name, so one open issue stands for all of them.
+                entry.update(latest="newer build", beyondTrack=True, commitTagged=True)
             elif "latest" in info:
                 entry["latest"] = info["latestTag"]
                 entry["beyondTrack"] = beyond_track(info["cur"], info["latest"], track)

@@ -3,7 +3,7 @@
 python3 -I -m unittest discover -s scripts"""
 import unittest
 
-from images import beyond_track, newer_versions
+from images import beyond_track, newer_build, newer_versions
 
 
 def latest(tags, tag, repo):
@@ -41,6 +41,23 @@ class NewerVersions(unittest.TestCase):
 
     def test_long_term_lines_only_for_listed_images(self):
         self.assertEqual(latest(["13.1.2"], "12.3", "library/app"), (13, 1, 2))
+
+
+class CommitTagged(unittest.TestCase):
+    REF = "ghcr.io/umbrella-it-group/metamcp:371b4fe"
+
+    @staticmethod
+    def registry(**tags):
+        return lambda _registry, _repo, tag: tags[tag.replace("371b4fe", "pinned")]
+
+    def test_latest_is_the_pinned_build(self):
+        self.assertFalse(newer_build(self.REF, self.registry(latest="sha256:a", pinned="sha256:a")))
+
+    def test_latest_moved_on(self):
+        self.assertTrue(newer_build(self.REF, self.registry(latest="sha256:b", pinned="sha256:a")))
+
+    def test_a_pinned_digest_needs_no_tag(self):
+        self.assertFalse(newer_build(self.REF + "@sha256:a", self.registry(latest="sha256:a")))
 
 
 class BeyondTrack(unittest.TestCase):
