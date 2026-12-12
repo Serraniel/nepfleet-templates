@@ -1,0 +1,66 @@
+apiVersion: nepfleet/v1alpha1
+kind: Template
+metadata:
+  name: pangolin
+  title: Pangolin
+  description: "Tunnelled reverse proxy: publishes web services from networks you can't open ports in (behind NAT or CGNAT) under your domain, with Pangolin's sign-in in front. A site runs Pangolin's newt client, which connects out to this host over WireGuard. NepFleet's Caddy holds the certificates: the dashboard on the stack's domain, and every resource under the resource domain, which needs Caddy with a DNS provider for its wildcard certificate and a wildcard DNS record (*.resource-domain) pointing here. Opens UDP 51820 and 21820. The administrator comes from the inputs, and sign-up needs an invitation. Community Edition (AGPL-3.0); enterprise features are hidden."
+  tier: app
+  category: networking
+  homepage: https://pangolin.net
+  source: https://github.com/fosrl/pangolin
+spec:
+  version: 0.1.0
+  requires:
+    nepfleet: ">=0.4.0"
+  compose: compose.yaml
+  web: { service: pangolin, port: 3002 }
+  # Its visitors include newt clients, and the resources are other people's sites.
+  botCheck: { supported: false }
+  images:
+    - name: fosrl/pangolin
+      track: minor
+    - name: fosrl/gerbil
+      track: minor
+    - name: traefik
+      track: patch
+  # Swarm: Traefik shares Gerbil's network (network_mode: service), which
+  # Swarm doesn't have.
+  supports: { arm64: true, ingress: true, monitoring: true, dashboard: true, logs: true, autoUpdate: true, backup: true }
+  inputs:
+    - name: DOMAIN
+      type: hostname
+      title: Domain
+      description: The dashboard, and the address newt clients connect to.
+      required: true
+    - name: RESOURCE_DOMAIN
+      type: hostname
+      title: Resource domain
+      description: "Resources are published under it, e.g. apps.example.org for wiki.apps.example.org. Needs Caddy with a DNS provider, for the wildcard certificate, and a DNS record *.apps.example.org pointing at this host."
+      required: true
+    - name: ADMIN_EMAIL
+      type: email
+      title: Administrator email
+      description: You sign in with it. The account is created on the first start.
+      required: true
+    - name: ADMIN_PASSWORD
+      type: secret
+      title: Administrator password
+      description: "8 or more characters with an uppercase and a lowercase letter, a digit and a special character, as Pangolin requires. Only used when the account is created; change it later in Pangolin."
+      pattern: '^.{8,128}$'
+      required: true
+    - name: DISABLE_USER_ORGS
+      type: bool
+      title: Only the administrator creates organisations
+      description: "On: invited users work in the organisations they are invited to. Off: every user can create their own."
+      default: "true"
+  generate:
+    - { name: SERVER_SECRET, kind: secret, length: 64, encoding: hex }
+    # Pangolin wants exactly 32 lowercase letters or digits.
+    - { name: SETUP_TOKEN, kind: secret, length: 32, encoding: hex }
+  files:
+    - { src: files/config.yml, dest: config/config.yml }
+    - { src: files/traefik.yml, dest: traefik/traefik.yml }
+    - { src: files/setup.mjs, dest: setup/setup.mjs }
+  volumes:
+    - { name: data, backup: true }     # database
+    - { name: gerbil, backup: true }   # WireGuard key: sites reconnect without it only after re-registering

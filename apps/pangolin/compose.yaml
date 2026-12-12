@@ -1,0 +1,129 @@
+services:
+  pangolin:
+    image: fosrl/pangolin:1.28.3
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      SERVER_SECRET: ${SERVER_SECRET}
+      # The one-time token of the first-run screen, which setup uses to make
+      # the administrator from the inputs (files/setup.mjs).
+      PANGOLIN_SETUP_TOKEN: ${SETUP_TOKEN}
+      TZ: ${TZ}
+    volumes:
+      # Its database, logs and the certificate list Traefik reads.
+      - data:/app/config
+      - ./config/config.yml:/app/config/config.yml:ro
+    networks: [ingress, default]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:3001/api/v1/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+      start_interval: 3s
+    labels:
+      # The dashboard and its API, which newt clients also connect to
+      # (WebSocket on /api/v1/ws).
+      caddy: ${DOMAIN}
+      caddy.handle_0: /api/v1/*
+      caddy.handle_0.reverse_proxy: "{{upstreams 3000}}"
+      caddy.handle_1.reverse_proxy: "{{upstreams 3002}}"
+      kuma.pangolin.http.name: Pangolin
+      kuma.pangolin.http.parent_name: pangolin-stack
+      kuma.pangolin-stack.group.name: Pangolin
+      kuma.pangolin.http.url: ${NEPFLEET_URL}/api/v1/
+      homepage.group: Infrastructure
+      homepage.name: Pangolin
+      homepage.description: Tunnelled reverse proxy
+      homepage.icon: pangolin.png
+      homepage.href: ${NEPFLEET_URL}
+
+  # Makes the administrator from the inputs on the first start.
+  setup:
+    image: fosrl/pangolin:1.28.3
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    entrypoint: ["node", "/setup/setup.mjs"]
+    environment:
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      SETUP_TOKEN: ${SETUP_TOKEN}
+    volumes:
+      - ./setup:/setup:ro
+    depends_on:
+      pangolin: { condition: service_healthy }
+
+  # The WireGuard server that newt clients and Pangolin's own clients connect
+  # to. Traefik runs in its network, so it reaches the tunnelled sites.
+  gerbil:
+    image: fosrl/gerbil:1.6.1
+    restart: unless-stopped
+    command: ["--reachableAt=http://gerbil:3004", "--generateAndSaveKeyTo=/var/config/key", "--remoteConfig=http://pangolin:3001/api/v1/"]
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN, SYS_MODULE]
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - gerbil:/var/config   # its WireGuard key
+    ports:
+      - "51820:51820/udp"   # sites (newt)
+      - "21820:21820/udp"   # clients, and hole punching
+    networks: [ingress, default]
+    depends_on:
+      pangolin: { condition: service_healthy }
+    labels:
+      # The resources: every name under RESOURCE_DOMAIN goes to Traefik, over
+      # HTTPS with Traefik's own certificate, inside this host. Caddy needs a
+      # DNS provider for the wildcard certificate.
+      caddy_1: "*.${RESOURCE_DOMAIN}"
+      caddy_1.reverse_proxy: "{{upstreams https 443}}"
+      caddy_1.reverse_proxy.transport: http
+      caddy_1.reverse_proxy.transport.tls_insecure_skip_verify: ""
+      caddy_1.reverse_proxy.transport.tls_server_name: "{http.request.host}"
+      caddy_1.reverse_proxy.flush_interval: "-1"
+      # Caddy sends an HTTPS upstream's own address as Host; Traefik routes
+      # each resource by the name it was asked for.
+      caddy_1.reverse_proxy.header_up: "Host {host}"
+      kuma.pangolin-gerbil.docker.name: Pangolin WireGuard
+      kuma.pangolin-gerbil.docker.docker_container: ${NEPFLEET_STACK}-gerbil-1
+      kuma.pangolin-gerbil.docker.docker_host_name: nepfleet-docker
+      kuma.pangolin-gerbil.docker.parent_name: pangolin-stack
+
+  traefik:
+    image: traefik:v3.7.22
+    restart: unless-stopped
+    network_mode: service:gerbil
+    read_only: true
+    tmpfs:
+      - /plugins-storage   # badger, downloaded on start
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    command: ["--configFile=/etc/traefik/traefik.yml"]
+    volumes:
+      - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+    depends_on:
+      pangolin: { condition: service_healthy }
+      gerbil: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--configFile=/etc/traefik/traefik.yml"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+      start_interval: 3s
+
+volumes:
+  data:
+  gerbil:
+
+networks:
+  default:
+  ingress:
+    name: ${NEPFLEET_INGRESS_NETWORK}
+    external: true

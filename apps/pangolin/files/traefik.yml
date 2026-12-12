@@ -1,0 +1,35 @@
+# Traefik routes the resources Pangolin publishes. NepFleet's Caddy terminates
+# TLS for them and passes them on over HTTPS inside the stack's networks, so
+# Traefik gets no certificates of its own and publishes no ports.
+providers:
+  http:
+    endpoint: http://pangolin:3001/api/v1/traefik-config
+    pollInterval: 5s
+
+experimental:
+  plugins:
+    # Pangolin's sign-in check in front of each resource. Traefik downloads
+    # it from plugins.traefik.io when it starts.
+    badger:
+      moduleName: github.com/fosrl/badger
+      version: v1.8.0
+
+log:
+  level: WARN
+
+entryPoints:
+  web:
+    address: ":80"
+  websecure:
+    address: ":443"
+    http:
+      tls: {}
+    forwardedHeaders:
+      # Only Caddy reaches this port: it is not published.
+      trustedIPs: ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"]
+    transport:
+      respondingTimeouts:
+        readTimeout: 30m
+
+ping:
+  entryPoint: web
