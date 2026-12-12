@@ -65,6 +65,10 @@
     "ADMIN_EMAIL": "admin@example.test",
     "ADMIN_PASSWORD": "ci-not-a-real-password"
   },
+  "netbird": {
+    "ADMIN_EMAIL": "admin@example.test",
+    "ADMIN_PASSWORD": "ci-not-a-real-password"
+  },
   "metamcp": {
     "ADMIN_EMAIL": "admin@example.test",
     "ADMIN_PASSWORD": "ci-not-a-real-password",
