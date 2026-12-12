@@ -1,0 +1,103 @@
+services:
+  # Management, signal, relay and STUN in one. HTTP, gRPC and WebSocket on
+  # port 80 behind Caddy; STUN on UDP 3478, published directly.
+  netbird-server:
+    image: netbirdio/netbird-server:0.85.1
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    command: ["--config", "/etc/netbird/config.yaml"]
+    environment:
+      # The relay's shared secret, and the key that encrypts setup keys and
+      # tokens in the database: losing it means making them all again.
+      NB_AUTH_SECRET: ${RELAY_SECRET}
+      NB_STORE_ENCRYPTION_KEY: ${STORE_KEY}=   # base64 of 32 bytes
+      NB_DISABLE_GEOLOCATION: ${NO_GEOLOCATION}
+      TZ: ${TZ}
+    volumes:
+      - data:/var/lib/netbird
+      - ./config/config.yaml:/etc/netbird/config.yaml:ro
+    ports:
+      - "3478:3478/udp"
+    networks: [ingress, default]
+    labels:
+      # gRPC (clients and signal) over h2c, then the API, the relay, the
+      # WebSocket fallbacks and the sign-in; the rest is the dashboard.
+      caddy: ${DOMAIN}
+      caddy.@grpc.header: "Content-Type application/grpc*"
+      caddy.handle_0: "@grpc"
+      caddy.handle_0.reverse_proxy: "{{upstreams h2c 80}}"
+      caddy.handle_0.reverse_proxy.transport: http
+      caddy.handle_0.reverse_proxy.transport.read_timeout: 24h
+      caddy.handle_0.reverse_proxy.transport.write_timeout: 24h
+      caddy.handle_0.reverse_proxy.flush_interval: "-1"
+      caddy.@backend.path: "/relay* /ws-proxy/* /api/* /oauth2/*"
+      caddy.handle_1: "@backend"
+      caddy.handle_1.reverse_proxy: "{{upstreams 80}}"
+      caddy.handle_1.reverse_proxy.flush_interval: "-1"
+      kuma.netbird-server.docker.name: NetBird server
+      kuma.netbird-server.docker.docker_container: ${NEPFLEET_STACK}-netbird-server-1
+      kuma.netbird-server.docker.docker_host_name: nepfleet-docker
+      kuma.netbird-server.docker.parent_name: netbird-stack
+      kuma.netbird-stack.group.name: NetBird
+      kuma.netbird.http.name: NetBird
+      kuma.netbird.http.url: ${NEPFLEET_URL}/
+      kuma.netbird.http.parent_name: netbird-stack
+      homepage.group: Infrastructure
+      homepage.name: NetBird
+      homepage.description: WireGuard mesh VPN
+      homepage.icon: netbird.png
+      homepage.href: ${NEPFLEET_URL}
+
+  # Makes the owner account from the inputs on the first start
+  # (files/setup.sh), so the /setup page is never open.
+  setup:
+    image: curlimages/curl:8.23.0
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    entrypoint: ["/bin/sh", "/setup/setup.sh"]
+    environment:
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      ADMIN_NAME: ${ADMIN_NAME}
+    volumes:
+      - ./setup:/setup:ro
+    networks: [default]
+    depends_on:
+      netbird-server: { condition: service_started }
+
+  dashboard:
+    image: netbirdio/dashboard:v2.101.0
+    restart: unless-stopped
+    environment:
+      NETBIRD_MGMT_API_ENDPOINT: ${NEPFLEET_URL}
+      NETBIRD_MGMT_GRPC_API_ENDPOINT: ${NEPFLEET_URL}
+      AUTH_AUDIENCE: netbird-dashboard
+      AUTH_CLIENT_ID: netbird-dashboard
+      AUTH_CLIENT_SECRET: ""
+      AUTH_AUTHORITY: ${NEPFLEET_URL}/oauth2
+      USE_AUTH0: "false"
+      AUTH_SUPPORTED_SCOPES: openid profile email groups
+      AUTH_REDIRECT_URI: /nb-auth
+      AUTH_SILENT_REDIRECT_URI: /nb-silent-auth
+      # Caddy holds the certificate.
+      LETSENCRYPT_DOMAIN: none
+      NGINX_SSL_PORT: "443"
+    networks: [ingress, default]
+    labels:
+      # Everything netbird-server's routes leave: Caddy merges both.
+      caddy: ${DOMAIN}
+      caddy.handle_2.reverse_proxy: "{{upstreams 80}}"
+
+volumes:
+  data:
+
+networks:
+  default:
+  ingress:
+    name: ${NEPFLEET_INGRESS_NETWORK}
+    external: true

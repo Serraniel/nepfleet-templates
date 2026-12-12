@@ -1,0 +1,62 @@
+apiVersion: nepfleet/v1alpha1
+kind: Template
+metadata:
+  name: netbird
+  title: NetBird
+  description: "WireGuard mesh VPN: your devices join one private network through this control server and then talk to each other directly, with access policies, DNS and routes to whole networks. Install the NetBird client on each device and sign in, or use a setup key. Runs behind NepFleet's Caddy on the stack's domain, with gRPC; opens UDP 3478 (STUN). The owner account comes from the inputs, so the first-run page is never open. Back up this stack's secrets with the fleet's: STORE_KEY encrypts setup keys and tokens in its database."
+  tier: app
+  category: networking
+  homepage: https://netbird.io
+  source: https://github.com/netbirdio/netbird
+spec:
+  version: 0.1.0
+  requires:
+    nepfleet: ">=0.4.0"
+  compose: compose.yaml
+  web: { service: netbird-server, port: 80 }
+  # Its visitors are NetBird clients speaking gRPC.
+  botCheck: { supported: false }
+  images:
+    - name: netbirdio/netbird-server
+      track: minor
+    - name: netbirdio/dashboard
+      track: minor
+    - name: curlimages/curl
+      track: minor
+  supports: { arm64: true, ingress: true, monitoring: true, dashboard: true, logs: true, autoUpdate: true, backup: true }
+  inputs:
+    - name: DOMAIN
+      type: hostname
+      title: Domain
+      description: The dashboard, and the address NetBird clients connect to.
+      required: true
+    - name: ADMIN_EMAIL
+      type: email
+      title: Owner email
+      description: You sign in with it. The account is created on the first start.
+      required: true
+    - name: ADMIN_PASSWORD
+      type: secret
+      title: Owner password
+      description: "At least 8 characters. Only used when the account is created; change it later in NetBird."
+      pattern: '^.{8,}$'
+      required: true
+    - name: ADMIN_NAME
+      type: string
+      title: Owner name
+      default: Owner
+    - name: NO_GEOLOCATION
+      type: bool
+      title: Without country-based access rules
+      description: "On: NetBird doesn't know where peers are, and posture checks by country aren't available. Off: it downloads location databases from pkgs.netbird.io (about 100 MB) and keeps them updated; the first start then takes several minutes."
+      default: "true"
+  generate:
+    - { name: RELAY_SECRET, kind: secret, length: 48, encoding: alnum }
+    # NetBird wants standard base64 of 32 bytes: these 43 characters and the
+    # "=" compose.yaml adds.
+    - { name: STORE_KEY, kind: secret, length: 43, encoding: alnum }
+  files:
+    - { src: files/config.yaml, dest: config/config.yaml }
+    - { src: files/setup.sh, dest: setup/setup.sh }
+  volumes:
+    - { name: data, backup: true }   # database, and the identity provider's keys
