@@ -1297,7 +1297,7 @@
       "category": "monitoring",
       "homepage": "https://github.com/louislam/uptime-kuma",
       "path": "system/uptime-kuma",
-      "version": "0.6.1",
+      "version": "0.7.0",
       "images": [
         {
           "name": "louislam/uptime-kuma",
@@ -1347,6 +1347,21 @@
           "description": "At least 6 characters, from at least two of lowercase, uppercase, digits and symbols (Kuma refuses weaker ones). Kuma's admin gets it on every start, so a change here, or one made in Kuma, ends up as this password and AutoKuma can still sign in.",
           "required": true,
           "pattern": "^.{6,}$"
+        },
+        {
+          "name": "STATUS_PAGE",
+          "type": "string",
+          "title": "Status page",
+          "description": "The slug of a public status page (/status/<slug>) that lists every stack's monitors, a group per stack, kept up to date every minute: new stacks appear, removed ones go. Groups you add yourself, with any monitor NepFleet didn't deploy, are kept. Empty: no such page.",
+          "default": "status",
+          "pattern": "^([a-z0-9-]{1,64})?$"
+        },
+        {
+          "name": "STATUS_TITLE",
+          "type": "string",
+          "title": "Status page title",
+          "description": "Only used when the page is created; change it later in Kuma.",
+          "default": "Status"
         }
       ],
       "generate": [
