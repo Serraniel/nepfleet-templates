@@ -63,6 +63,7 @@ Legend: 🌐 ingress · 📈 monitoring · 📊 statusPage · 🏠 dashboard · 
 | [openclaw](apps/openclaw) | [OpenClaw](https://openclaw.ai) · [source](https://github.com/openclaw/openclaw) | app | 🐝 💾 |
 | [opencloud](apps/opencloud) | [OpenCloud](https://opencloud.eu) · [source](https://github.com/opencloud-eu/opencloud) | app | 🌐 📈 🏠 🐝 💾 🦾 |
 | [owncast](apps/owncast) | [Owncast](https://owncast.online) · [source](https://github.com/owncast/owncast) | app | 🌐 📈 🏠 🐝 💾 🦾 |
+| [pangolin](apps/pangolin) | [Pangolin](https://pangolin.net) · [source](https://github.com/fosrl/pangolin) | app | 🌐 📈 🏠 💾 🦾 |
 | [paperless](apps/paperless) | [Paperless-ngx](https://docs.paperless-ngx.com) · [source](https://github.com/paperless-ngx/paperless-ngx) | app | 🌐 📈 🏠 🐝 💾 🔑 🦾 |
 | [pihole](apps/pihole) | [Pi-hole](https://pi-hole.net) · [source](https://github.com/pi-hole/docker-pi-hole) | app | 🌐 📈 🏠 💾 🦾 |
 | [rabbitmq](apps/rabbitmq) | [RabbitMQ](https://www.rabbitmq.com) · [source](https://github.com/rabbitmq/rabbitmq-server) | app | 🌐 📈 🏠 💾 🦾 |

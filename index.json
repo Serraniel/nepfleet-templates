@@ -4054,6 +4054,110 @@
       "migrations": []
     },
     {
+      "name": "pangolin",
+      "title": "Pangolin",
+      "description": "Tunnelled reverse proxy: publishes web services from networks you can't open ports in (behind NAT or CGNAT) under your domain, with Pangolin's sign-in in front. A site runs Pangolin's newt client, which connects out to this host over WireGuard. NepFleet's Caddy holds the certificates: the dashboard on the stack's domain, and every resource under the resource domain, which needs Caddy with a DNS provider for its wildcard certificate and a wildcard DNS record (*.resource-domain) pointing here. Opens UDP 51820 and 21820. The administrator comes from the inputs, and sign-up needs an invitation. Community Edition (AGPL-3.0); enterprise features are hidden.",
+      "tier": "app",
+      "category": "networking",
+      "homepage": "https://pangolin.net",
+      "source": "https://github.com/fosrl/pangolin",
+      "path": "apps/pangolin",
+      "version": "0.1.0",
+      "images": [
+        {
+          "name": "fosrl/pangolin",
+          "track": "minor"
+        },
+        {
+          "name": "fosrl/gerbil",
+          "track": "minor"
+        },
+        {
+          "name": "traefik",
+          "track": "patch"
+        }
+      ],
+      "supports": {
+        "swarm": false,
+        "arm64": true,
+        "ingress": true,
+        "monitoring": true,
+        "statusPage": false,
+        "dashboard": true,
+        "logs": true,
+        "autoUpdate": true,
+        "backup": true,
+        "sso": false,
+        "metrics": false
+      },
+      "inputs": [
+        {
+          "name": "DOMAIN",
+          "type": "hostname",
+          "title": "Domain",
+          "description": "The dashboard, and the address newt clients connect to.",
+          "required": true
+        },
+        {
+          "name": "RESOURCE_DOMAIN",
+          "type": "hostname",
+          "title": "Resource domain",
+          "description": "Resources are published under it, e.g. apps.example.org for wiki.apps.example.org. Needs Caddy with a DNS provider, for the wildcard certificate, and a DNS record *.apps.example.org pointing at this host.",
+          "required": true
+        },
+        {
+          "name": "ADMIN_EMAIL",
+          "type": "email",
+          "title": "Administrator email",
+          "description": "You sign in with it. The account is created on the first start.",
+          "required": true
+        },
+        {
+          "name": "ADMIN_PASSWORD",
+          "type": "secret",
+          "title": "Administrator password",
+          "description": "8 or more characters with an uppercase and a lowercase letter, a digit and a special character, as Pangolin requires. Only used when the account is created; change it later in Pangolin.",
+          "required": true,
+          "pattern": "^.{8,128}$"
+        },
+        {
+          "name": "DISABLE_USER_ORGS",
+          "type": "bool",
+          "title": "Only the administrator creates organisations",
+          "description": "On: invited users work in the organisations they are invited to. Off: every user can create their own.",
+          "default": "true"
+        }
+      ],
+      "generate": [
+        {
+          "name": "SERVER_SECRET",
+          "kind": "secret",
+          "length": 64,
+          "encoding": "hex"
+        },
+        {
+          "name": "SETUP_TOKEN",
+          "kind": "secret",
+          "length": 32,
+          "encoding": "hex"
+        }
+      ],
+      "volumes": [
+        {
+          "name": "data",
+          "backup": true
+        },
+        {
+          "name": "gerbil",
+          "backup": true
+        }
+      ],
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
+    },
+    {
       "name": "paperless",
       "title": "Paperless-ngx",
       "description": "Document management with OCR.",

@@ -1,0 +1,30 @@
+# Pangolin's settings, rendered by NepFleet. The server secret comes from the
+# environment (SERVER_SECRET), not from this file.
+app:
+  dashboard_url: ${NEPFLEET_URL}
+  log_level: info
+  telemetry:
+    anonymous_usage: false
+
+domains:
+  resources:
+    base_domain: ${RESOURCE_DOMAIN}
+    # Caddy in front holds the certificates; this resolver doesn't exist in
+    # Traefik, which then serves its own default certificate to Caddy.
+    cert_resolver: nepfleet-caddy
+
+gerbil:
+  start_port: 51820
+  base_endpoint: ${DOMAIN}
+
+traefik:
+  cert_resolver: nepfleet-caddy
+  # Raw TCP and UDP resources need a published port each, which this
+  # template doesn't open.
+  allow_raw_resources: false
+
+flags:
+  require_email_verification: false
+  disable_signup_without_invite: true
+  disable_user_create_org: ${DISABLE_USER_ORGS}
+  disable_enterprise_features: true
