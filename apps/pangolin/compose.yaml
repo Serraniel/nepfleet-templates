@@ -86,6 +86,9 @@ services:
       caddy_1.reverse_proxy.transport.tls_insecure_skip_verify: ""
       caddy_1.reverse_proxy.transport.tls_server_name: "{http.request.host}"
       caddy_1.reverse_proxy.flush_interval: "-1"
+      # Caddy sends an HTTPS upstream's own address as Host; Traefik routes
+      # each resource by the name it was asked for.
+      caddy_1.reverse_proxy.header_up: "Host {host}"
       kuma.pangolin-gerbil.docker.name: Pangolin WireGuard
       kuma.pangolin-gerbil.docker.docker_container: ${NEPFLEET_STACK}-gerbil-1
       kuma.pangolin-gerbil.docker.docker_host_name: nepfleet-docker
