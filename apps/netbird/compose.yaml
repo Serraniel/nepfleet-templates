@@ -53,7 +53,7 @@ services:
   # Makes the owner account from the inputs on the first start
   # (files/setup.sh), so the /setup page is never open.
   setup:
-    image: curlimages/curl:8.23.0
+    image: curlimages/curl:8.24.0
     restart: "no"
     read_only: true
     cap_drop: [ALL]
