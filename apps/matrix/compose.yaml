@@ -1,6 +1,6 @@
 services:
   synapse:
-    image: matrixdotorg/synapse:v1.166.0
+    image: matrixdotorg/synapse:v1.167.0
     restart: unless-stopped
     depends_on:
       db:
@@ -39,7 +39,7 @@ services:
   # secret: nothing when that user exists (its password is then changed in
   # Element). Exits.
   admin:
-    image: matrixdotorg/synapse:v1.166.0
+    image: matrixdotorg/synapse:v1.167.0
     restart: "no"
     entrypoint:
       - /bin/sh
