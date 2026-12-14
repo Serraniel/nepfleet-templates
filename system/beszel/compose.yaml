@@ -37,7 +37,7 @@ services:
   # Sets up what agents pair with (files/pair.sh): the universal token and a
   # read-only user for the hub's public key. Beszel's image has no shell.
   pair:
-    image: curlimages/curl:8.23.0
+    image: curlimages/curl:8.24.0
     restart: "no"
     entrypoint: ["/bin/sh", "/pair/pair.sh"]
     environment:
