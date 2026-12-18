@@ -1,6 +1,6 @@
 services:
   opencloud:
-    image: opencloudeu/opencloud:9.1.1
+    image: opencloudeu/opencloud:9.1.2
     restart: unless-stopped
     # init only writes a config on first start; later starts skip it.
     entrypoint: ["/bin/sh", "-c", "opencloud init || true; exec opencloud server"]
@@ -48,7 +48,7 @@ services:
   # Opens and edits Office documents in the browser. Big, so only with the office
   # profile. No extra privileges, unlike Collabora.
   euro-office:
-    image: ghcr.io/euro-office/documentserver:v9.3.8
+    image: ghcr.io/euro-office/documentserver:v9.3.9
     profiles: [office]
     restart: unless-stopped
     # Refuses to start without OFFICE_DOMAIN, which OpenCloud needs to use it,
