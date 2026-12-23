@@ -32,7 +32,7 @@ services:
 
   # Reads the hub's public key (files/pair.sh). The agent's image has no shell.
   pair:
-    image: curlimages/curl:8.23.0
+    image: curlimages/curl:8.24.0
     restart: "no"
     user: "0:0"   # writes into the agent's volume, which belongs to root
     entrypoint: ["/bin/sh", "/pair/pair.sh"]
