@@ -1,6 +1,6 @@
 services:
   open-webui:
-    image: ghcr.io/open-webui/open-webui:v0.14.0
+    image: ghcr.io/open-webui/open-webui:v0.14.3
     restart: unless-stopped
     environment:
       WEBUI_URL: ${NEPFLEET_URL}
@@ -47,7 +47,7 @@ services:
       homepage.href: ${NEPFLEET_URL}
 
   ollama:
-    image: ollama/ollama:0.40.21
+    image: ollama/ollama:0.40.25
     profiles: [ollama]
     restart: unless-stopped
     # Serves, and once it answers pulls the models of OLLAMA_MODELS that it
