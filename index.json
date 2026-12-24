@@ -2207,7 +2207,7 @@
       "homepage": "https://github.com/NousResearch/hermes-agent",
       "source": "https://github.com/NousResearch/hermes-agent",
       "path": "apps/hermes-agent",
-      "version": "0.1.2",
+      "version": "1.0.0",
       "images": [
         {
           "name": "nousresearch/hermes-agent",
@@ -2266,7 +2266,15 @@
           "backup": true
         }
       ],
-      "migrations": []
+      "migrations": [
+        {
+          "from": ">=0.1.0 <1.0.0",
+          "to": "1.0.0",
+          "description": "Hermes Agent 0.23 → 1.0. Several defaults changed, some of which give the agent more room, and the Feishu, QQ, DingTalk and Weixin connections became plugins: read Hermes's release notes for 1.0.0 first.",
+          "backup": "required",
+          "rollback": "restore"
+        }
+      ]
     },
     {
       "name": "homeassistant",

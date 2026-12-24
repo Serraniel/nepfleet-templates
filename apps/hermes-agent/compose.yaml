@@ -2,8 +2,9 @@
 # stays off until a stack puts sign-in in front of it. No Docker socket either.
 services:
   hermes:
-    image: nousresearch/hermes-agent:v0.23.6
+    image: nousresearch/hermes-agent:v1.0.8
     restart: unless-stopped
+    command: ["gateway", "run"]   # without it, a chat for a terminal starts too
     environment:
       HERMES_UID: "10000"
       HERMES_GID: "10000"
