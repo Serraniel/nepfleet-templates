@@ -6,7 +6,7 @@ x-db: &db
 
 services:
   immich-server:
-    image: ghcr.io/immich-app/immich-server:v3.4.2
+    image: ghcr.io/immich-app/immich-server:v4.0.0
     restart: unless-stopped
     environment:
       <<: *db
@@ -20,6 +20,7 @@ services:
       IMMICH_HOST: 0.0.0.0
     volumes:
       - ${UPLOAD_PATH}:/data
+      - cache:/cache   # what the server downloads
       - /etc/localtime:/etc/localtime:ro
     networks: [ingress, default]
     depends_on:
@@ -46,7 +47,7 @@ services:
   # Creates the admin from the stack's inputs on the first start, then exits;
   # later runs find it and do nothing. Same image as the server.
   setup:
-    image: ghcr.io/immich-app/immich-server:v3.4.2
+    image: ghcr.io/immich-app/immich-server:v4.0.0
     restart: "no"
     entrypoint: ["node", "/setup/setup.js"]
     environment:
@@ -61,7 +62,7 @@ services:
   # Must run the same version as immich-server (Dependabot bumps both
   # together, see .github/dependabot.yml).
   immich-machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:v3.4.2
+    image: ghcr.io/immich-app/immich-machine-learning:v4.0.0
     restart: unless-stopped
     depends_on:
       # Compose only accepts a one-shot that exits when something waits for it.
@@ -166,6 +167,7 @@ services:
 
 volumes:
   db:
+  cache:
   model-cache:
   power-tools:
 
