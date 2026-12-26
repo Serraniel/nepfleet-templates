@@ -1,6 +1,6 @@
 services:
   paperless:
-    image: ghcr.io/paperless-ngx/paperless-ngx:3.5
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6
     restart: unless-stopped
     environment:
       PAPERLESS_URL: ${NEPFLEET_URL}
