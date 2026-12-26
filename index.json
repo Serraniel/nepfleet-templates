@@ -4826,7 +4826,7 @@
       "homepage": "https://sure.am",
       "source": "https://github.com/we-promise/sure",
       "path": "apps/sure",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "images": [
         {
           "name": "ghcr.io/we-promise/sure",
