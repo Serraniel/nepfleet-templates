@@ -1,7 +1,9 @@
 # Commit types are set by .github/workflows/dependabot.yml.
 # Template image tags: Dependabot bumps within each template's `track`;
 # releases beyond it are handled by the image-updates workflow as issues.
-# Keep the ignore list in sync with `track: patch` entries.
+# Keep the ignore list in sync with `track: patch` entries. Names are without
+# the registry, as in Dependabot's PR titles (serraniel/neptide, not
+# ghcr.io/serraniel/neptide): a name with it matches nothing.
 version: 2
 updates:
   - package-ecosystem: docker-compose
@@ -20,21 +22,27 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "adguard/adguardhome"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "immich-app/postgres"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "immich-power-tools/immich-power-tools"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "umbrella-it-group/metamcp"
+        update-types: ["version-update:semver-minor"]
       - dependency-name: "navidrome/navidrome"
         update-types: ["version-update:semver-minor"]
-      - dependency-name: "ghcr.io/immich-app/postgres"
+      - dependency-name: "traefik"
         update-types: ["version-update:semver-minor"]
-      - dependency-name: "ghcr.io/serraniel/neptide"
+      - dependency-name: "serraniel/sendan"
         update-types: ["version-update:semver-minor"]
-      - dependency-name: "ghcr.io/serraniel/sendan"
+      - dependency-name: "we-promise/sure"
         update-types: ["version-update:semver-minor"]
-      - dependency-name: "ghcr.io/serraniel/sweetfolio"
+      - dependency-name: "pgvector/pgvector"
         update-types: ["version-update:semver-minor"]
-      - dependency-name: "ghcr.io/sysadminsmedia/homebox"
+      - dependency-name: "serraniel/sweetfolio"
         update-types: ["version-update:semver-minor"]
-      - dependency-name: "ghcr.io/immich-power-tools/immich-power-tools"
-        update-types: ["version-update:semver-minor"]
-      - dependency-name: "owncast/owncast"
+      - dependency-name: "serraniel/neptide"
         update-types: ["version-update:semver-minor"]
   # Base images of images/*, pinned by digest: a rebuilt base means a rebuilt image.
   - package-ecosystem: docker
