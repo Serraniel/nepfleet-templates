@@ -1,6 +1,6 @@
 services:
   synapse:
-    image: matrixdotorg/synapse:v1.167.0
+    image: matrixdotorg/synapse:v1.167.1
     restart: unless-stopped
     depends_on:
       db:
@@ -39,7 +39,7 @@ services:
   # secret: nothing when that user exists (its password is then changed in
   # Element). Exits.
   admin:
-    image: matrixdotorg/synapse:v1.167.0
+    image: matrixdotorg/synapse:v1.167.1
     restart: "no"
     entrypoint:
       - /bin/sh
@@ -56,7 +56,7 @@ services:
       synapse: { condition: service_healthy }
 
   element:
-    image: vectorim/element-web:v1.12.36
+    image: vectorim/element-web:v1.12.38
     restart: unless-stopped
     volumes:
       - ./config/element.json:/app/config.json:ro

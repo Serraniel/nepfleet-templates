@@ -1156,16 +1156,20 @@
     {
       "name": "pocket-id",
       "title": "Pocket ID",
-      "description": "Sign in with passkeys across your apps: a small OpenID Connect provider. Passkeys need HTTPS, so use a domain. The admin is created from your inputs; sign in the first time with the one-time link in Pocket ID's log, then add a passkey.",
+      "description": "Sign in with passkeys across your apps: a small OpenID Connect provider. Passkeys need HTTPS, so use a domain. The admin is created from your inputs; sign in the first time with the one-time link in the setup service's log, then add a passkey.",
       "tier": "system",
       "category": "security",
       "homepage": "https://pocket-id.org",
       "source": "https://github.com/pocket-id/pocket-id",
       "path": "system/pocket-id",
-      "version": "0.2.1",
+      "version": "1.0.0",
       "images": [
         {
           "name": "ghcr.io/pocket-id/pocket-id",
+          "track": "minor"
+        },
+        {
+          "name": "alpine",
           "track": "minor"
         }
       ],
@@ -1193,7 +1197,7 @@
           "name": "ADMIN_USERNAME",
           "type": "string",
           "title": "Admin user",
-          "description": "Created as soon as Pocket ID first starts, which closes its /setup page (whose first visitor would become the admin). Pocket ID has no passwords: the first time, open the pocket-id service's log, use the one-time sign-in link printed there (valid for an hour) and add a passkey. While the admin has no passkey, every restart of the service prints a new link. Taken only when the admin is created.",
+          "description": "Created as soon as Pocket ID first starts, which closes its /setup page (whose first visitor would become the admin). Pocket ID has no passwords: the first time, open the setup service's log, use the one-time sign-in link printed there (valid for an hour) and add a passkey. While the admin has no passkey, every restart of that service prints a new link. Taken only when the admin is created.",
           "required": true,
           "default": "admin"
         },
@@ -1232,9 +1236,20 @@
           "name": "data",
           "backup": true,
           "shared": true
+        },
+        {
+          "name": "cache"
         }
       ],
-      "migrations": []
+      "migrations": [
+        {
+          "from": ">=0.1.0 <1.0.0",
+          "to": "1.0.0",
+          "description": "Pocket ID 2 → 3. There is no way back except the backup. Scripts that call Pocket ID's API need changes: its admin endpoints moved to /api/admin. Read Pocket ID's upgrade guide first if you use its API, custom claims or http:// callback URLs.",
+          "backup": "required",
+          "rollback": "restore"
+        }
+      ]
     },
     {
       "name": "prometheus",
@@ -1719,7 +1734,7 @@
       "homepage": "https://www.audiobookshelf.org",
       "source": "https://github.com/advplyr/audiobookshelf",
       "path": "apps/audiobookshelf",
-      "version": "0.4.0",
+      "version": "1.0.0",
       "images": [
         {
           "name": "ghcr.io/advplyr/audiobookshelf",
@@ -1787,7 +1802,15 @@
           "backup": true
         }
       ],
-      "migrations": []
+      "migrations": [
+        {
+          "from": ">=0.1.0 <1.0.0",
+          "to": "1.0.0",
+          "description": "Audiobookshelf 2 → 3, with a new web interface under /audiobookshelf. The old API tokens that never expire stop working: scripts and tools that use one need an API key, made in Audiobookshelf's settings, before the upgrade. Apps that are signed in stay signed in.",
+          "backup": "required",
+          "rollback": "restore"
+        }
+      ]
     },
     {
       "name": "bookstack",
@@ -2207,7 +2230,7 @@
       "homepage": "https://github.com/NousResearch/hermes-agent",
       "source": "https://github.com/NousResearch/hermes-agent",
       "path": "apps/hermes-agent",
-      "version": "0.1.2",
+      "version": "1.0.0",
       "images": [
         {
           "name": "nousresearch/hermes-agent",
@@ -2266,7 +2289,15 @@
           "backup": true
         }
       ],
-      "migrations": []
+      "migrations": [
+        {
+          "from": ">=0.1.0 <1.0.0",
+          "to": "1.0.0",
+          "description": "Hermes Agent 0.23 → 1.0. Several defaults changed, some of which give the agent more room, and the Feishu, QQ, DingTalk and Weixin connections became plugins: read Hermes's release notes for 1.0.0 first.",
+          "backup": "required",
+          "rollback": "restore"
+        }
+      ]
     },
     {
       "name": "homeassistant",
@@ -2828,7 +2859,7 @@
       "homepage": "https://joinmastodon.org",
       "source": "https://github.com/mastodon/mastodon",
       "path": "apps/mastodon",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "images": [
         {
           "name": "ghcr.io/mastodon/mastodon",
@@ -3005,6 +3036,13 @@
           "from": ">=0.1.0 <1.0.0",
           "to": "1.0.0",
           "description": "Postgres 18 → 19 by dump and restore. Mastodon can't save posts while the database is dumped. Loading the dump counts against the apply's --wait (3 minutes by default): give a large database more, such as --wait 2h. 18's data and the dump stay in the db volume, in old/18 (still set read-only by the dump) and old/18-dump.sql; both can be deleted once Mastodon works. If the upgrade was interrupted, the database may refuse to start because restore.sql is still in the volume: restore the backup, or by hand, with the stack stopped, move old/18 back to 18 and delete 19 and restore.sql in the db volume, apply the previous version and run ALTER DATABASE mastodon RESET default_transaction_read_only in it.",
+          "backup": "required",
+          "rollback": "restore"
+        },
+        {
+          "from": ">=1.0.0 <2.0.0",
+          "to": "2.0.0",
+          "description": "Mastodon 4.7 → 5.0, with a redesigned web interface. The database is migrated on the start, and 4.7 can't be expected to run on it afterwards. On a large server that takes a while and counts against the apply's --wait (3 minutes by default): give it more, such as --wait 1h.",
           "backup": "required",
           "rollback": "restore"
         }
@@ -3215,13 +3253,13 @@
     {
       "name": "metamcp",
       "title": "MetaMCP",
-      "description": "One gateway for many MCP servers: groups them into namespaces and serves each to AI clients through one endpoint, with API keys or OAuth. This is Umbrella IT Group's maintained fork; the original project was archived in November 2026. The administrator comes from the inputs, and sign-up is closed. Register your MCP servers in its web UI, then create a namespace, an endpoint and an API key. Back up this stack's secrets with the fleet's: TOKEN_KEY encrypts the tokens of your MCP servers, which are unreadable without it.",
+      "description": "One gateway for many MCP servers: groups Streamable HTTP servers into namespaces and serves each to AI clients through one endpoint, with API keys or OAuth. This is Umbrella IT Group's maintained fork; the original project was archived in November 2026. The administrator comes from the inputs, and sign-up is closed. Register your MCP servers in its web UI, then create a namespace, an endpoint and an API key. Back up this stack's secrets with the fleet's: TOKEN_KEY encrypts the tokens of your MCP servers, which are unreadable without it.",
       "tier": "app",
       "category": "ai",
       "homepage": "https://github.com/Umbrella-IT-Group/metamcp",
       "source": "https://github.com/Umbrella-IT-Group/metamcp",
       "path": "apps/metamcp",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "images": [
         {
           "name": "ghcr.io/umbrella-it-group/metamcp",
@@ -3268,13 +3306,6 @@
           "pattern": "^.{14,}$"
         },
         {
-          "name": "ALLOW_STDIO_SERVERS",
-          "type": "bool",
-          "title": "Allow MCP servers that run as commands (npx, uvx)",
-          "description": "Off: only MCP servers reached over HTTP or SSE. On: administrators can also register servers that are started as a command. Those run inside MetaMCP's own container, next to its database password and stored tokens, so only add ones you trust.",
-          "default": "false"
-        },
-        {
           "name": "CLOSE_SSO_SIGNUP",
           "type": "bool",
           "title": "Only existing accounts can sign in through the identity provider",
@@ -3312,15 +3343,20 @@
         {
           "name": "db",
           "backup": true
-        },
-        {
-          "name": "home"
         }
       ],
       "oidc": {
         "redirect": "/api/auth/callback/oidc"
       },
-      "migrations": [],
+      "migrations": [
+        {
+          "from": ">=0.1.0 <1.0.0",
+          "to": "1.0.0",
+          "description": "MetaMCP's fork dropped features on 2026-12-21. MCP servers that run as commands (npx, uvx) or over SSE stop working: give each a Streamable HTTP address first, for example through a bridge in a container of its own. Also gone: SSE addresses of endpoints (use /mcp instead of /sse), API keys in the address, per-endpoint rate limits, renamed tools, and servers signed in to with OAuth (give them a bearer token). Remove ALLOW_STDIO_SERVERS from stack.yaml if it is set there. The full list is in the fork's UPGRADING.md.",
+          "backup": "required",
+          "rollback": "restore"
+        }
+      ],
       "requires": {
         "nepfleet": ">=0.4.0"
       }
@@ -4176,7 +4212,7 @@
       "homepage": "https://pangolin.net",
       "source": "https://github.com/fosrl/pangolin",
       "path": "apps/pangolin",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "images": [
         {
           "name": "fosrl/pangolin",
@@ -4716,7 +4752,7 @@
       "category": "files",
       "homepage": "https://github.com/Serraniel/sendan",
       "path": "apps/sendan",
-      "version": "0.2.3",
+      "version": "0.3.0",
       "images": [
         {
           "name": "ghcr.io/serraniel/sendan",
@@ -4826,7 +4862,7 @@
       "homepage": "https://sure.am",
       "source": "https://github.com/we-promise/sure",
       "path": "apps/sure",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "images": [
         {
           "name": "ghcr.io/we-promise/sure",

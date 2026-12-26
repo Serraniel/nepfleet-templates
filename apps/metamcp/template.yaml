@@ -3,16 +3,26 @@ kind: Template
 metadata:
   name: metamcp
   title: MetaMCP
-  description: "One gateway for many MCP servers: groups them into namespaces and serves each to AI clients through one endpoint, with API keys or OAuth. This is Umbrella IT Group's maintained fork; the original project was archived in November 2026. The administrator comes from the inputs, and sign-up is closed. Register your MCP servers in its web UI, then create a namespace, an endpoint and an API key. Back up this stack's secrets with the fleet's: TOKEN_KEY encrypts the tokens of your MCP servers, which are unreadable without it."
+  description: "One gateway for many MCP servers: groups Streamable HTTP servers into namespaces and serves each to AI clients through one endpoint, with API keys or OAuth. This is Umbrella IT Group's maintained fork; the original project was archived in November 2026. The administrator comes from the inputs, and sign-up is closed. Register your MCP servers in its web UI, then create a namespace, an endpoint and an API key. Back up this stack's secrets with the fleet's: TOKEN_KEY encrypts the tokens of your MCP servers, which are unreadable without it."
   tier: app
   category: ai
   homepage: https://github.com/Umbrella-IT-Group/metamcp
   source: https://github.com/Umbrella-IT-Group/metamcp
 spec:
-  version: 0.1.0
+  version: 1.0.0
   requires:
     nepfleet: ">=0.4.0"
   compose: compose.yaml
+  migrations:
+    - from: ">=0.1.0 <1.0.0"
+      to: 1.0.0
+      description: "MetaMCP's fork dropped features on 2026-12-21. MCP servers that run as commands (npx, uvx) or over SSE stop working: give each a Streamable HTTP address first, for example through a bridge in a container of its own. Also gone: SSE addresses of endpoints (use /mcp instead of /sse), API keys in the address, per-endpoint rate limits, renamed tools, and servers signed in to with OAuth (give them a bearer token). Remove ALLOW_STDIO_SERVERS from stack.yaml if it is set there. The full list is in the fork's UPGRADING.md."
+      backup: required
+      rollback: restore
+      steps:
+        - name: start the new MetaMCP
+          deploy: true
+          wait: healthy
   web: { service: metamcp, port: 12008 }
   botCheck: { supported: false }   # its visitors are MCP clients, and it sets a proxy header of its own
   images:
@@ -40,11 +50,6 @@ spec:
       description: "At least 14 characters: MetaMCP doesn't start with a shorter one. Only used when the account is created; change it later in MetaMCP."
       pattern: '^.{14,}$'
       required: true
-    - name: ALLOW_STDIO_SERVERS
-      type: bool
-      title: Allow MCP servers that run as commands (npx, uvx)
-      description: "Off: only MCP servers reached over HTTP or SSE. On: administrators can also register servers that are started as a command. Those run inside MetaMCP's own container, next to its database password and stored tokens, so only add ones you trust."
-      default: "false"
     - name: CLOSE_SSO_SIGNUP
       type: bool
       title: Only existing accounts can sign in through the identity provider
@@ -60,4 +65,3 @@ spec:
     - { name: TOKEN_KEY, kind: secret, length: 43, encoding: base64url }
   volumes:
     - { name: db, backup: true }
-    - { name: home, backup: false }   # npm and uv caches
