@@ -53,7 +53,7 @@ services:
     restart: unless-stopped
 
   gotenberg:
-    image: gotenberg/gotenberg:9.10.2
+    image: gotenberg/gotenberg:9.16.0
     profiles: [office]
     restart: unless-stopped
     # Documents are untrusted: no JavaScript, and no reaching out while converting.
