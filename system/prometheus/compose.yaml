@@ -2,7 +2,7 @@
 # ingress network, and that's also how it reaches what it scrapes.
 services:
   prometheus:
-    image: prom/prometheus:v3.16.0-busybox   # has wget, for the health check
+    image: prom/prometheus:v3.17.0-busybox   # has wget, for the health check
     restart: unless-stopped
     command:
       - --config.file=/etc/prometheus/prometheus.yml
