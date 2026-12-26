@@ -9,7 +9,7 @@ metadata:
   homepage: https://immich.app
   source: https://github.com/immich-app/immich
 spec:
-  version: 1.0.0
+  version: 2.0.0
   compose: compose.yaml
   migrations:
     # Postgres 14 → 18 with pg_upgrade, in the database-upgrade one-shot
@@ -27,6 +27,16 @@ spec:
           service: database
           run: [sh, -c, "psql -U immich -d immich -v ON_ERROR_STOP=1 -c 'DROP EXTENSION IF EXISTS vectors' || { echo 'the database still uses pgvecto.rs: let Immich finish moving to VectorChord first' >&2; exit 1; }"]
         - name: upgrade to Postgres 18 with pg_upgrade
+          deploy: true
+          wait: healthy
+    # Immich supports Postgres 14 to 19, so the database stays on 18 here.
+    - from: ">=1.0.0 <2.0.0"
+      to: 2.0.0
+      description: "Immich 3 → 4. Update the mobile apps first: version 2 apps can't connect any more, and version 4 apps work with servers 3 and 4. Immich migrates its database on the start and doesn't support going back to 3 without the backup. Shared links don't allow uploads by default any more."
+      backup: required
+      rollback: restore
+      steps:
+        - name: start Immich 4, which migrates its database
           deploy: true
           wait: healthy
   web: { service: immich-server, port: 2283 }   # also reachable on a LAN port (access mode port)
@@ -84,5 +94,6 @@ spec:
     - { src: files/setup.js, dest: setup/setup.js }
   volumes:
     - { name: db, backup: true }
+    - { name: cache, backup: false }
     - { name: model-cache, backup: false }
     - { name: power-tools, backup: true }
