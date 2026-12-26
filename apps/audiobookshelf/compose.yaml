@@ -1,6 +1,6 @@
 services:
   audiobookshelf:
-    image: ghcr.io/advplyr/audiobookshelf:3.0.0
+    image: ghcr.io/advplyr/audiobookshelf:3.0.1
     restart: unless-stopped
     # setup.js first creates the root user from ADMIN_USER and ADMIN_PASSWORD
     # (on the first start only: it runs the server privately on localhost and
