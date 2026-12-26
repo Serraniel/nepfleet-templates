@@ -8,6 +8,10 @@ updates:
     directories: ["/system/*", "/apps/*"]
     schedule: { interval: daily }
     commit-message: { prefix: deps }
+    # Minor updates come one PR per template. The default limit of 5 open PRs
+    # silently dropped about 20 of them a day (Homepage, Dozzle, Grafana, …),
+    # and one held PR keeps a slot taken.
+    open-pull-requests-limit: 30
     groups:
       # Immich's server and machine learning must run the same version: one PR
       # for both, minor updates included (a dependency joins its first group).
