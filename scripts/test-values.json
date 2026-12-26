@@ -71,8 +71,7 @@
   },
   "metamcp": {
     "ADMIN_EMAIL": "admin@example.test",
-    "ADMIN_PASSWORD": "ci-not-a-real-password",
-    "ALLOW_STDIO_SERVERS": "true"
+    "ADMIN_PASSWORD": "ci-not-a-real-password"
   },
   "pangolin": {
     "RESOURCE_DOMAIN": "apps.example.test",
