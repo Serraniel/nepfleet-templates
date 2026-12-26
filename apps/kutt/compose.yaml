@@ -1,6 +1,6 @@
 services:
   kutt:
-    image: kutt/kutt:v3.2.6
+    image: kutt/kutt:v3.2.7
     restart: unless-stopped
     # Kutt's own start (migrations, then the server), with setup.js between:
     # it creates the admin from the inputs before Kutt serves its "create
