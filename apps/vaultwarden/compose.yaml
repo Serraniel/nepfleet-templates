@@ -1,6 +1,6 @@
 services:
   vaultwarden:
-    image: vaultwarden/server:1.37.5
+    image: vaultwarden/server:1.38.0
     restart: unless-stopped
     # Creates the owner's account on the first start (owner.sh), then runs
     # Vaultwarden as its image does.
