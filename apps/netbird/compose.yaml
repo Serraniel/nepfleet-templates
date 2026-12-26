@@ -71,7 +71,7 @@ services:
       netbird-server: { condition: service_started }
 
   dashboard:
-    image: netbirdio/dashboard:v2.101.0
+    image: netbirdio/dashboard:v2.103.1
     restart: unless-stopped
     environment:
       NETBIRD_MGMT_API_ENDPOINT: ${NEPFLEET_URL}
