@@ -41,7 +41,7 @@ services:
   # A service of its own, as Pocket ID's image has no shell. It stays up when
   # it's done; a failure is tried again, and the apply waits for it.
   setup:
-    image: alpine:3.24
+    image: alpine:3.25
     restart: unless-stopped
     read_only: true
     user: "65534:65534"
@@ -68,7 +68,7 @@ services:
 
   # Pocket ID 3 runs as user 65532; version 2 left its data to user 1000.
   permissions:
-    image: alpine:3.24
+    image: alpine:3.25
     restart: "no"
     network_mode: none
     command: ["chown", "-R", "65532:65532", "/data", "/cache"]
