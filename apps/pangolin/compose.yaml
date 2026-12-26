@@ -95,7 +95,7 @@ services:
       kuma.pangolin-gerbil.docker.parent_name: pangolin-stack
 
   traefik:
-    image: traefik:v3.7.22
+    image: traefik:v3.8.3
     restart: unless-stopped
     network_mode: service:gerbil
     read_only: true

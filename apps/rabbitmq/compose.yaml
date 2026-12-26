@@ -1,6 +1,6 @@
 services:
   rabbitmq:
-    image: rabbitmq:4.4.1-management-alpine
+    image: rabbitmq:4.4.2-management-alpine
     restart: unless-stopped
     # RabbitMQ keeps its data under a node name made from the hostname: a
     # fixed one, so a recreated container finds its queues again.

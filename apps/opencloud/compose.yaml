@@ -48,7 +48,7 @@ services:
   # Opens and edits Office documents in the browser. Big, so only with the office
   # profile. No extra privileges, unlike Collabora.
   euro-office:
-    image: ghcr.io/euro-office/documentserver:v9.3.9
+    image: ghcr.io/euro-office/documentserver:v9.3.10
     profiles: [office]
     restart: unless-stopped
     # Refuses to start without OFFICE_DOMAIN, which OpenCloud needs to use it,

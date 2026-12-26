@@ -120,7 +120,10 @@ services:
   db:
     # Postgres 16 as upstream uses, with pgvector for Sure's optional
     # document search, so turning it on later needs no move to another image.
-    image: pgvector/pgvector:0.8.7-pg16
+    # -bookworm: the tag without it moved to Debian 13, whose newer C library
+    # sorts text differently, so an existing database's text indexes would have
+    # to be rebuilt.
+    image: pgvector/pgvector:1.0.0-pg16-bookworm
     restart: unless-stopped
     environment:
       POSTGRES_USER: sure
