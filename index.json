@@ -1156,16 +1156,20 @@
     {
       "name": "pocket-id",
       "title": "Pocket ID",
-      "description": "Sign in with passkeys across your apps: a small OpenID Connect provider. Passkeys need HTTPS, so use a domain. The admin is created from your inputs; sign in the first time with the one-time link in Pocket ID's log, then add a passkey.",
+      "description": "Sign in with passkeys across your apps: a small OpenID Connect provider. Passkeys need HTTPS, so use a domain. The admin is created from your inputs; sign in the first time with the one-time link in the setup service's log, then add a passkey.",
       "tier": "system",
       "category": "security",
       "homepage": "https://pocket-id.org",
       "source": "https://github.com/pocket-id/pocket-id",
       "path": "system/pocket-id",
-      "version": "0.2.1",
+      "version": "1.0.0",
       "images": [
         {
           "name": "ghcr.io/pocket-id/pocket-id",
+          "track": "minor"
+        },
+        {
+          "name": "alpine",
           "track": "minor"
         }
       ],
@@ -1193,7 +1197,7 @@
           "name": "ADMIN_USERNAME",
           "type": "string",
           "title": "Admin user",
-          "description": "Created as soon as Pocket ID first starts, which closes its /setup page (whose first visitor would become the admin). Pocket ID has no passwords: the first time, open the pocket-id service's log, use the one-time sign-in link printed there (valid for an hour) and add a passkey. While the admin has no passkey, every restart of the service prints a new link. Taken only when the admin is created.",
+          "description": "Created as soon as Pocket ID first starts, which closes its /setup page (whose first visitor would become the admin). Pocket ID has no passwords: the first time, open the setup service's log, use the one-time sign-in link printed there (valid for an hour) and add a passkey. While the admin has no passkey, every restart of that service prints a new link. Taken only when the admin is created.",
           "required": true,
           "default": "admin"
         },
@@ -1232,9 +1236,20 @@
           "name": "data",
           "backup": true,
           "shared": true
+        },
+        {
+          "name": "cache"
         }
       ],
-      "migrations": []
+      "migrations": [
+        {
+          "from": ">=0.1.0 <1.0.0",
+          "to": "1.0.0",
+          "description": "Pocket ID 2 → 3. There is no way back except the backup. Scripts that call Pocket ID's API need changes: its admin endpoints moved to /api/admin. Read Pocket ID's upgrade guide first if you use its API, custom claims or http:// callback URLs.",
+          "backup": "required",
+          "rollback": "restore"
+        }
+      ]
     },
     {
       "name": "prometheus",
