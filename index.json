@@ -4176,7 +4176,7 @@
       "homepage": "https://pangolin.net",
       "source": "https://github.com/fosrl/pangolin",
       "path": "apps/pangolin",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "images": [
         {
           "name": "fosrl/pangolin",
