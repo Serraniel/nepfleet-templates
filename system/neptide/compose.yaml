@@ -1,6 +1,6 @@
 services:
   neptide:
-    image: ghcr.io/serraniel/neptide:0.1.0
+    image: ghcr.io/serraniel/neptide:0.1.1
     restart: unless-stopped
     read_only: true
     # The host's docker group: set by hand, else the one NepFleet found.
