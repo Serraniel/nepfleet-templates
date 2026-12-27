@@ -535,7 +535,7 @@
       "homepage": "https://dozzle.dev",
       "source": "https://github.com/amir20/dozzle",
       "path": "system/dozzle",
-      "version": "0.5.5",
+      "version": "0.6.0",
       "images": [
         {
           "name": "amir20/dozzle",
@@ -881,7 +881,7 @@
       "homepage": "https://gethomepage.dev",
       "source": "https://github.com/gethomepage/homepage",
       "path": "system/homepage",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "images": [
         {
           "name": "ghcr.io/gethomepage/homepage",
@@ -1320,7 +1320,7 @@
       "category": "monitoring",
       "homepage": "https://github.com/louislam/uptime-kuma",
       "path": "system/uptime-kuma",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "images": [
         {
           "name": "louislam/uptime-kuma",
@@ -1599,7 +1599,7 @@
       "homepage": "https://actualbudget.org",
       "source": "https://github.com/actualbudget/actual",
       "path": "apps/actual",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "images": [
         {
           "name": "actualbudget/actual-server",
@@ -1742,7 +1742,7 @@
       "homepage": "https://www.audiobookshelf.org",
       "source": "https://github.com/advplyr/audiobookshelf",
       "path": "apps/audiobookshelf",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "images": [
         {
           "name": "ghcr.io/advplyr/audiobookshelf",
@@ -2316,7 +2316,7 @@
       "homepage": "https://www.home-assistant.io",
       "source": "https://github.com/home-assistant/core",
       "path": "apps/homeassistant",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "images": [
         {
           "name": "ghcr.io/home-assistant/home-assistant",
@@ -2590,7 +2590,7 @@
       "homepage": "https://immich.app",
       "source": "https://github.com/immich-app/immich",
       "path": "apps/immich",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "images": [
         {
           "name": "ghcr.io/immich-app/immich-server",
@@ -2793,7 +2793,7 @@
       "category": "web",
       "homepage": "https://github.com/thedevs-network/kutt",
       "path": "apps/kutt",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "images": [
         {
           "name": "kutt/kutt",
@@ -3187,7 +3187,7 @@
       "homepage": "https://mealie.io",
       "source": "https://github.com/mealie-recipes/mealie",
       "path": "apps/mealie",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "images": [
         {
           "name": "ghcr.io/mealie-recipes/mealie",
@@ -3377,7 +3377,7 @@
       "category": "media",
       "homepage": "https://github.com/alexta69/metube",
       "path": "apps/metube",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "images": [
         {
           "name": "ghcr.io/alexta69/metube",
@@ -3463,7 +3463,7 @@
       "homepage": "https://n8n.io",
       "source": "https://github.com/n8n-io/n8n",
       "path": "apps/n8n",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "images": [
         {
           "name": "n8nio/n8n",
@@ -3787,7 +3787,7 @@
       "homepage": "https://openwebui.com",
       "source": "https://github.com/open-webui/open-webui",
       "path": "apps/open-webui",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "images": [
         {
           "name": "ghcr.io/open-webui/open-webui",
@@ -4324,7 +4324,7 @@
       "homepage": "https://docs.paperless-ngx.com",
       "source": "https://github.com/paperless-ngx/paperless-ngx",
       "path": "apps/paperless",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "images": [
         {
           "name": "ghcr.io/paperless-ngx/paperless-ngx",
@@ -4807,7 +4807,7 @@
       "homepage": "https://www.stirlingpdf.com",
       "source": "https://github.com/Stirling-Tools/Stirling-PDF",
       "path": "apps/stirling-pdf",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "images": [
         {
           "name": "stirlingtools/stirling-pdf",

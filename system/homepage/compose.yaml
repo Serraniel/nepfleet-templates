@@ -8,6 +8,7 @@ services:
       - ./config:/app/config
     networks: [ingress, socket]
     labels:
+      nepfleet.log-alerts: node   # Dozzle's node error rule (system/dozzle)
       caddy: ${DOMAIN}
       caddy.reverse_proxy: "{{upstreams 3000}}"
       kuma.homepage.http.name: Homepage

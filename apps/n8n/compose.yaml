@@ -39,6 +39,7 @@ services:
       start_period: 1h
       start_interval: 5s
     labels:
+      nepfleet.log-alerts: node   # Dozzle's node error rule (system/dozzle)
       caddy: ${DOMAIN}
       caddy.reverse_proxy: "{{upstreams 5678}}"
       kuma.n8n.http.name: n8n

@@ -27,6 +27,7 @@ services:
       - storage:/storage   # files users save on the server
     networks: [ingress]
     labels:
+      nepfleet.log-alerts: java   # Dozzle's java error rule (system/dozzle)
       docker-volume-backup.stop-during-backup: "true"   # consistent database copy
       caddy: ${DOMAIN}
       caddy.reverse_proxy: "{{upstreams 8080}}"

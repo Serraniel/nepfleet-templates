@@ -9,7 +9,7 @@ metadata:
   homepage: https://immich.app
   source: https://github.com/immich-app/immich
 spec:
-  version: 1.0.0
+  version: 1.0.1
   compose: compose.yaml
   migrations:
     # Postgres 14 → 18 with pg_upgrade, in the database-upgrade one-shot

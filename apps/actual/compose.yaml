@@ -20,6 +20,7 @@ services:
       interval: 30s
       start_period: 60s
     labels:
+      nepfleet.log-alerts: node   # Dozzle's node error rule (system/dozzle)
       docker-volume-backup.stop-during-backup: "true"   # SQLite files: consistent copy
       caddy: ${DOMAIN}
       caddy.reverse_proxy: "{{upstreams 5006}}"

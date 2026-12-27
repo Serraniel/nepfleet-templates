@@ -95,6 +95,16 @@ Templates declare Uptime Kuma monitors as AutoKuma labels (`kuma.<id>.<type>.<se
 - **Sub-services:** databases, caches and workers get `docker` monitors. They check that the container is running and healthy through Kuma's Docker host `nepfleet-docker`, the read-only socket proxy of the `uptime-kuma` stack, so no database credentials are needed. The container is `${NEPFLEET_STACK}-<service>-1`.
 - **Groups:** a stack with sub-services gets a group (`<template>-stack`) that holds all of its monitors.
 
+## Log alerts
+
+The `dozzle` system stack sends log lines that look like a crash to NepFleet's alerts (`POST /api/v1/alerts`): `panic`, `fatal` and out-of-memory lines from every container, except routine ones such as Postgres's failed-login and restart `FATAL`s. Errors that a runtime prints in a shape of its own need the service to say what it runs, with the label `nepfleet.log-alerts`:
+
+- `python`: `Traceback (most recent call last)`.
+- `node`: unhandled promise rejections and uncaught exceptions.
+- `java`: `Exception in thread "…"`, `OutOfMemoryError` and `StackOverflowError`.
+
+Set it on the app's own service, not on its database or cache.
+
 ## Access modes
 
 Templates write links and app base URLs as `${NEPFLEET_URL}`, never `https://${DOMAIN}`. A stack can then also run on a LAN port of its host instead of behind Caddy (`nepfleet new <template> --access port`); `${NEPFLEET_URL}` is `http://<host>:<port>` there. Templates whose web UI works over plain HTTP declare it as `spec.web`. Apps that need HTTPS stay domain-only: Vaultwarden, Actual, OpenCloud, n8n, wg-easy and the registry need it for browser crypto, secure cookies or clients. Home Assistant uses the host's network, so it stays domain-only too.

@@ -9,7 +9,7 @@ metadata:
   homepage: https://mealie.io
   source: https://github.com/mealie-recipes/mealie
 spec:
-  version: 0.5.0
+  version: 0.5.1
   requires:
     nepfleet: ">=0.4.0"
   compose: compose.yaml
