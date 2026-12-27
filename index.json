@@ -4793,13 +4793,13 @@
     {
       "name": "stirling-pdf",
       "title": "Stirling-PDF",
-      "description": "PDF toolbox in the browser (merge, split, convert, OCR, sign); files are processed on your server. With login on, sign in as admin with the password you set (ADMIN_PASSWORD); you are asked to change it. Plan about 4 GB of memory.",
+      "description": "PDF toolbox in the browser (merge, split, convert, OCR, sign); files are processed on your server. With login on, sign in as admin with the password you set (ADMIN_PASSWORD); you are asked to change it. With the fleet's sign-on, others sign in through it and get an ordinary account on first sign-in. Plan about 4 GB of memory.",
       "tier": "app",
       "category": "documents",
       "homepage": "https://www.stirlingpdf.com",
       "source": "https://github.com/Stirling-Tools/Stirling-PDF",
       "path": "apps/stirling-pdf",
-      "version": "0.2.4",
+      "version": "0.3.0",
       "images": [
         {
           "name": "stirlingtools/stirling-pdf",
@@ -4816,7 +4816,7 @@
         "logs": true,
         "autoUpdate": true,
         "backup": true,
-        "sso": false,
+        "sso": true,
         "metrics": false
       },
       "inputs": [
@@ -4851,7 +4851,13 @@
           "backup": true
         }
       ],
-      "migrations": []
+      "oidc": {
+        "redirect": "/login/oauth2/code/nepfleet"
+      },
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "sure",

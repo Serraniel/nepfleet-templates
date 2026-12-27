@@ -3,20 +3,23 @@ kind: Template
 metadata:
   name: stirling-pdf
   title: Stirling-PDF
-  description: "PDF toolbox in the browser (merge, split, convert, OCR, sign); files are processed on your server. With login on, sign in as admin with the password you set (ADMIN_PASSWORD); you are asked to change it. Plan about 4 GB of memory."
+  description: "PDF toolbox in the browser (merge, split, convert, OCR, sign); files are processed on your server. With login on, sign in as admin with the password you set (ADMIN_PASSWORD); you are asked to change it. With the fleet's sign-on, others sign in through it and get an ordinary account on first sign-in. Plan about 4 GB of memory."
   tier: app
   category: documents
   homepage: https://www.stirlingpdf.com
   source: https://github.com/Stirling-Tools/Stirling-PDF
 spec:
-  version: 0.2.4
+  version: 0.3.0
+  requires:
+    nepfleet: ">=0.4.0"
   compose: compose.yaml
   web: { service: stirling-pdf, port: 8080 }   # also reachable on a LAN port (access mode port)
   botCheck: { allow: ["^/api/"] }
   images:
     - name: stirlingtools/stirling-pdf
       track: minor
-  supports: { swarm: true, arm64: true, ingress: true, monitoring: true, dashboard: true, logs: true, autoUpdate: true, backup: true }
+  supports: { swarm: true, arm64: true, ingress: true, monitoring: true, dashboard: true, logs: true, autoUpdate: true, backup: true, sso: true }
+  oidc: { redirect: /login/oauth2/code/nepfleet }
   inputs:
     - name: DOMAIN
       type: hostname
