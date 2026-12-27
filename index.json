@@ -4316,7 +4316,7 @@
       "homepage": "https://docs.paperless-ngx.com",
       "source": "https://github.com/paperless-ngx/paperless-ngx",
       "path": "apps/paperless",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "images": [
         {
           "name": "ghcr.io/paperless-ngx/paperless-ngx",
