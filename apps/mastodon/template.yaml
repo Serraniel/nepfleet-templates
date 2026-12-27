@@ -9,7 +9,7 @@ metadata:
   homepage: https://joinmastodon.org
   source: https://github.com/mastodon/mastodon
 spec:
-  version: 1.0.0
+  version: 2.0.0
   requires:
     nepfleet: ">=0.4.0"
   compose: compose.yaml
@@ -36,6 +36,15 @@ spec:
         - name: check the dump was loaded
           service: db
           run: [sh, -c, "test ! -e /var/lib/postgresql/restore.sql"]
+    - from: ">=1.0.0 <2.0.0"
+      to: 2.0.0
+      description: "Mastodon 4.7 → 5.0, with a redesigned web interface. The database is migrated on the start, and 4.7 can't be expected to run on it afterwards. On a large server that takes a while and counts against the apply's --wait (3 minutes by default): give it more, such as --wait 1h."
+      backup: required
+      rollback: restore
+      steps:
+        - name: start Mastodon 5, which migrates the database
+          deploy: true
+          wait: healthy
   images:
     - name: ghcr.io/mastodon/mastodon
       track: minor

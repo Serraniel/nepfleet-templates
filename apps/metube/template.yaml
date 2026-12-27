@@ -8,7 +8,7 @@ metadata:
   category: media
   homepage: https://github.com/alexta69/metube
 spec:
-  version: 0.3.0
+  version: 0.3.1
   requires:
     nepfleet: ">=0.4.0"
   compose: compose.yaml

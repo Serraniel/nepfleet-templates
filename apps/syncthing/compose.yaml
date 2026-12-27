@@ -11,7 +11,7 @@ services:
   # every start would rewrite them (and take long on a big tree). Syncthing
   # only needs to create folders in the top one.
   set-login:
-    image: syncthing/syncthing:2.1.7
+    image: syncthing/syncthing:2.2.0
     user: "0:0"
     environment:
       GUI_PASSWORD: ${GUI_PASSWORD}
@@ -25,7 +25,7 @@ services:
     network_mode: none
 
   syncthing:
-    image: syncthing/syncthing:2.1.7
+    image: syncthing/syncthing:2.2.0
     restart: unless-stopped
     # The image's own health check (/rest/noauth/health) is used.
     environment:

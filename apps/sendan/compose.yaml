@@ -1,6 +1,6 @@
 services:
   sendan:
-    image: ghcr.io/serraniel/sendan:0.5.1
+    image: ghcr.io/serraniel/sendan:0.5.2
     restart: unless-stopped
     read_only: true
     environment:

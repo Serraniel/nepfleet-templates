@@ -25,6 +25,7 @@ services:
       start_period: 10m
       start_interval: 5s
     labels:
+      nepfleet.log-alerts: python   # Dozzle's python error rule (system/dozzle)
       caddy: ${DOMAIN}
       caddy.reverse_proxy: host.docker.internal:8123
       kuma.homeassistant.http.name: Home Assistant

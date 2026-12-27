@@ -1,6 +1,6 @@
 services:
   backrest:
-    image: garethgeorge/backrest:v1.14.1
+    image: garethgeorge/backrest:v1.15.1
     hostname: backrest   # restic snapshots are tagged with it; keep it stable
     restart: unless-stopped
     environment:
@@ -35,7 +35,7 @@ services:
   # already there stays as it is. Backrest wants the bcrypt hash
   # base64-encoded, so it is encoded here.
   seed:
-    image: garethgeorge/backrest:v1.14.1
+    image: garethgeorge/backrest:v1.15.1
     restart: "no"
     network_mode: none
     entrypoint:

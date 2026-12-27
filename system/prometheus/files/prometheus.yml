@@ -10,6 +10,14 @@ scrape_configs:
     static_configs:
       - targets: ["node-exporter:9100"]
 
+  # NepFleet itself: apply results, rollbacks and drift per stack
+  # (nepfleet_stack_last_event_timestamp_seconds). Its token reads only this.
+  - job_name: nepfleet-server
+    authorization:
+      credentials: ${NEPFLEET_METRICS_TOKEN}
+    static_configs:
+      - targets: ["${NEPFLEET_API_HOST}"]
+
   # Every service with a nepfleet.metrics.port label, on the ingress network.
   - job_name: nepfleet
     docker_sd_configs:

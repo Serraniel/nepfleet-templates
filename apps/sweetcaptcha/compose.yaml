@@ -28,7 +28,7 @@ services:
   # One of the two editions runs, by COMPOSE_PROFILES.
   sweetcaptcha:
     <<: *sweetcaptcha
-    image: ghcr.io/serraniel/sweetcaptcha:0.1.0-beta.1
+    image: ghcr.io/serraniel/sweetcaptcha:0.1.6
     profiles: [standard]
     volumes:
       - ./sweetcaptcha.yaml:/etc/sweetcaptcha/config.yaml:ro
@@ -37,7 +37,7 @@ services:
   # Proof of work only: the image has no detection code, and no route out.
   sweetcaptcha-strict:
     <<: *sweetcaptcha
-    image: ghcr.io/serraniel/sweetcaptcha:0.1.0-beta.1-strict
+    image: ghcr.io/serraniel/sweetcaptcha:0.1.6-strict
     profiles: [strict]
     volumes:
       - ./sweetcaptcha.strict.yaml:/etc/sweetcaptcha/config.yaml:ro
@@ -45,7 +45,7 @@ services:
   # Refreshes the public address lists the standard edition classifies with. The
   # only service that goes out; it sends no visitor data.
   ipdata:
-    image: ghcr.io/serraniel/sweetcaptcha:0.1.0-beta.1
+    image: ghcr.io/serraniel/sweetcaptcha:0.1.6
     profiles: [standard]
     restart: unless-stopped
     command: ["ipdata", "--dir", "/data/ipdata", "--every", "24h"]

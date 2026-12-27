@@ -1,7 +1,7 @@
 services:
   metamcp:
     # The fork publishes no version tags: this is the tag of one commit.
-    image: ghcr.io/umbrella-it-group/metamcp:371b4feba892d11921395169c11a3ee31ce77d33
+    image: ghcr.io/umbrella-it-group/metamcp:7aa38fe964607976ceedda0db51bbb85397f26cd
     restart: unless-stopped
     init: true
     cap_drop: [ALL]
@@ -32,7 +32,6 @@ services:
       BOOTSTRAP_FAIL_HARD: "true"
       BOOTSTRAP_DISABLE_REGISTRATION_UI: "true"
       BOOTSTRAP_DISABLE_REGISTRATION_SSO: ${CLOSE_SSO_SIGNUP}
-      ALLOW_STDIO_SERVERS: ${ALLOW_STDIO_SERVERS}
       # localhost in an MCP server's address means this container, not the host.
       TRANSFORM_LOCALHOST_TO_DOCKER_INTERNAL: "false"
       # Sign-in through the stack's sign-on, when it has one (the provider is
@@ -43,11 +42,7 @@ services:
       OIDC_SCOPES: ${NEPFLEET_OIDC_SCOPES:-openid email profile}
       BRANDING_PRODUCT_NAME: MetaMCP
       BRANDING_ORG_NAME: MetaMCP
-      NEXT_TELEMETRY_DISABLED: "1"
       TZ: ${TZ}
-    volumes:
-      # What npx and uvx download, so command servers start fast after an update.
-      - home:/home/nextjs
     networks: [ingress, default]
     depends_on:
       # Restarted with a new database, e.g. after a major upgrade loaded it.
@@ -99,7 +94,6 @@ services:
 
 volumes:
   db:
-  home:
 
 networks:
   default:

@@ -1,6 +1,6 @@
 services:
   grafana:
-    image: grafana/grafana:13.3.2
+    image: grafana/grafana:13.4.1
     restart: unless-stopped
     environment:
       GF_SERVER_ROOT_URL: ${NEPFLEET_URL}
@@ -12,6 +12,8 @@ services:
     volumes:
       - data:/var/lib/grafana
       - ./provisioning/datasources.yaml:/etc/grafana/provisioning/datasources/nepfleet.yaml:ro
+      - ./provisioning/dashboards.yaml:/etc/grafana/provisioning/dashboards/nepfleet.yaml:ro
+      - ./dashboards:/etc/grafana/dashboards/nepfleet:ro
     networks: [ingress]
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/api/health"]

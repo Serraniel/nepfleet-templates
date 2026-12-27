@@ -20,9 +20,10 @@ storage:
   local:
     path: /data/db.sqlite3
 # Registering a second factor asks for a one-time code that Authelia sends.
-# With a mail server set in the stack's inputs, it goes by mail. Without one,
-# it lands in notifications.txt in the data volume, and the stack's
-# notifications service prints it to the stack's logs.
+# With a mail server set in the stack's inputs, it goes by mail; else with the
+# fleet's mail settings (spec.mail), if it has them. Without either, it lands
+# in notifications.txt in the data volume, and the stack's notifications
+# service prints it to the stack's logs.
 # Authelia fills in the template parts when it starts (X_AUTHELIA_CONFIG_FILTERS).
 notifier:
 {{- if env "SMTP_ADDRESS" }}
@@ -31,6 +32,13 @@ notifier:
     username: {{ env "SMTP_USERNAME" | toYaml }}
     password: {{ env "SMTP_PASSWORD" | toYaml }}
     sender: {{ env "SMTP_SENDER" | default "Authelia <noreply@${COOKIE_DOMAIN}>" | toYaml }}
+{{- else if env "FLEET_SMTP_HOST" }}
+  smtp:
+    # submissions: TLS from the start; smtp: plain (a relay); submission: STARTTLS.
+    address: '{{ if eq (env "FLEET_SMTP_TLS") "tls" }}submissions{{ else if eq (env "FLEET_SMTP_TLS") "none" }}smtp{{ else }}submission{{ end }}://{{ env "FLEET_SMTP_HOST" }}:{{ env "FLEET_SMTP_PORT" | default "587" }}'
+    username: {{ env "FLEET_SMTP_USER" | toYaml }}
+    password: {{ env "FLEET_SMTP_PASSWORD" | toYaml }}
+    sender: {{ env "SMTP_SENDER" | default (env "FLEET_SMTP_FROM") | default "Authelia <noreply@${COOKIE_DOMAIN}>" | toYaml }}
 {{- else }}
   filesystem:
     filename: /data/notifications.txt

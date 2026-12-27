@@ -1,25 +1,20 @@
 services:
   pocket-id:
-    image: ghcr.io/pocket-id/pocket-id:v2.19.3
+    image: ghcr.io/pocket-id/pocket-id:v3.4.0
     restart: unless-stopped
-    # setup.sh runs next to Pocket ID on every start: it creates the admin
-    # from the inputs as soon as Pocket ID answers, which closes /setup, and
-    # prints a one-time sign-in link while the admin has no passkey.
-    entrypoint: ["sh", "-c", "sh /setup/setup.sh & exec sh /app/docker/entrypoint.sh /app/pocket-id"]
+    depends_on:
+      permissions: { condition: service_completed_successfully }
     environment:
       APP_URL: ${NEPFLEET_URL}
       TRUST_PROXY: "true"
       ENCRYPTION_KEY: ${ENCRYPTION_KEY}
       ANALYTICS_DISABLED: "true"
-      # Admin rights over the API, for setup.sh.
+      # Admin rights over the API, for the setup service.
       STATIC_API_KEY: ${STATIC_API_KEY}
-      ADMIN_USERNAME: ${ADMIN_USERNAME}
-      ADMIN_EMAIL: ${ADMIN_EMAIL}
-      ADMIN_NAME: ${ADMIN_NAME}
     volumes:
       - data:/app/data
-      - ./setup:/setup:ro
-    networks: [ingress]
+      - cache:/app/cache
+    networks: [ingress, default]
     healthcheck:
       test: ["CMD", "/app/pocket-id", "healthcheck"]
       interval: 30s
@@ -41,10 +36,52 @@ services:
       replicas: 1   # SQLite: never more than one
       update_config: { order: stop-first }
 
+  # Creates the admin from the inputs as soon as Pocket ID answers, which closes
+  # /setup, and prints a one-time sign-in link while the admin has no passkey.
+  # A service of its own, as Pocket ID's image has no shell. It stays up when
+  # it's done; a failure is tried again, and the apply waits for it.
+  setup:
+    image: alpine:3.25
+    restart: unless-stopped
+    read_only: true
+    user: "65534:65534"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    command: ["sh", "-c", "sh /setup/setup.sh && touch /tmp/done && exec sleep infinity"]
+    environment:
+      APP_URL: ${NEPFLEET_URL}
+      STATIC_API_KEY: ${STATIC_API_KEY}
+      ADMIN_USERNAME: ${ADMIN_USERNAME}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_NAME: ${ADMIN_NAME}
+    volumes:
+      - ./setup:/setup:ro
+    tmpfs:
+      - /tmp
+    networks: [default]
+    healthcheck:
+      test: ["CMD", "test", "-e", "/tmp/done"]
+      interval: 5s
+      retries: 60
+
+  # Pocket ID 3 runs as user 65532; version 2 left its data to user 1000.
+  permissions:
+    image: alpine:3.25
+    restart: "no"
+    network_mode: none
+    command: ["chown", "-R", "65532:65532", "/data", "/cache"]
+    volumes:
+      - data:/data
+      - cache:/cache
+
 volumes:
   data:
+  cache:
 
 networks:
+  default:
   ingress:
     name: ${NEPFLEET_INGRESS_NETWORK}
     external: true

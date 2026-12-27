@@ -6,7 +6,7 @@ x-db: &db
 
 services:
   immich-server:
-    image: ghcr.io/immich-app/immich-server:v4.0.0
+    image: ghcr.io/immich-app/immich-server:v4.0.1
     restart: unless-stopped
     environment:
       <<: *db
@@ -29,6 +29,7 @@ services:
       # extension and rebuilds the indexes a major upgrade drops.
       database: { condition: service_healthy, restart: true }
     labels:
+      nepfleet.log-alerts: node   # Dozzle's node error rule (system/dozzle)
       caddy: ${DOMAIN}
       caddy.reverse_proxy: "{{upstreams 2283}}"
       caddy.request_body.max_size: 0   # large video uploads
@@ -47,7 +48,7 @@ services:
   # Creates the admin from the stack's inputs on the first start, then exits;
   # later runs find it and do nothing. Same image as the server.
   setup:
-    image: ghcr.io/immich-app/immich-server:v4.0.0
+    image: ghcr.io/immich-app/immich-server:v4.0.1
     restart: "no"
     entrypoint: ["node", "/setup/setup.js"]
     environment:
@@ -62,7 +63,7 @@ services:
   # Must run the same version as immich-server (Dependabot bumps both
   # together, see .github/dependabot.yml).
   immich-machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:v4.0.0
+    image: ghcr.io/immich-app/immich-machine-learning:v4.0.1
     restart: unless-stopped
     depends_on:
       # Compose only accepts a one-shot that exits when something waits for it.
@@ -77,6 +78,7 @@ services:
     volumes:
       - model-cache:/cache
     labels:
+      nepfleet.log-alerts: python   # Dozzle's python error rule (system/dozzle)
       # Running and healthy (Docker monitor; no credentials needed).
       kuma.immich-ml.docker.name: Immich machine learning
       kuma.immich-ml.docker.docker_container: ${NEPFLEET_STACK}-immich-machine-learning-1

@@ -1,6 +1,6 @@
 services:
   audiobookshelf:
-    image: ghcr.io/advplyr/audiobookshelf:2.39.0
+    image: ghcr.io/advplyr/audiobookshelf:3.0.1
     restart: unless-stopped
     # setup.js first creates the root user from ADMIN_USER and ADMIN_PASSWORD
     # (on the first start only: it runs the server privately on localhost and
@@ -24,6 +24,7 @@ services:
       interval: 30s
       start_period: 60s
     labels:
+      nepfleet.log-alerts: node   # Dozzle's node error rule (system/dozzle)
       docker-volume-backup.stop-during-backup: "true"   # SQLite database: consistent copy
       caddy: ${DOMAIN}
       caddy.reverse_proxy: "{{upstreams 80}}"

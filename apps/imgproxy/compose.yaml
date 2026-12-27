@@ -1,6 +1,6 @@
 services:
   imgproxy:
-    image: darthsim/imgproxy:v4.0.27
+    image: darthsim/imgproxy:v4.0.28
     restart: unless-stopped
     read_only: true
     environment:

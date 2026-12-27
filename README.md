@@ -53,7 +53,7 @@ Legend: 🌐 ingress · 📈 monitoring · 📊 statusPage · 🏠 dashboard · 
 | [mastodon](apps/mastodon) | [Mastodon](https://joinmastodon.org) · [source](https://github.com/mastodon/mastodon) | app | 🌐 📈 🏠 🐝 💾 🔑 🦾 |
 | [matrix](apps/matrix) | [Matrix](https://matrix.org) · [source](https://github.com/element-hq/synapse) | app | 🌐 📈 🏠 🐝 💾 🔑 🦾 |
 | [mealie](apps/mealie) | [Mealie](https://mealie.io) · [source](https://github.com/mealie-recipes/mealie) | app | 🌐 📈 🏠 🐝 💾 🔑 🦾 |
-| [metamcp](apps/metamcp) | [MetaMCP](https://github.com/Umbrella-IT-Group/metamcp) | app |  |
+| [metamcp](apps/metamcp) | [MetaMCP](https://github.com/Umbrella-IT-Group/metamcp) | app | 🌐 📈 🏠 🐝 💾 🔑 |
 | [metube](apps/metube) | [MeTube (yt-dlp web UI)](https://github.com/alexta69/metube) | app | 🌐 📈 🏠 🐝 🦾 |
 | [n8n](apps/n8n) | [n8n](https://n8n.io) · [source](https://github.com/n8n-io/n8n) | app | 🌐 📈 🏠 🐝 💾 🦾 |
 | [navidrome](apps/navidrome) | [Navidrome](https://www.navidrome.org) · [source](https://github.com/navidrome/navidrome) | app | 🌐 📈 🏠 🐝 💾 🦾 |
@@ -71,7 +71,7 @@ Legend: 🌐 ingress · 📈 monitoring · 📊 statusPage · 🏠 dashboard · 
 | [rclone](apps/rclone) | [rclone](https://rclone.org) · [source](https://github.com/rclone/rclone) | app | 🌐 📈 🏠 🦾 |
 | [registry](apps/registry) | [Container registry](https://distribution.github.io/distribution/) · [source](https://github.com/distribution/distribution) | app | 🌐 📈 🐝 💾 🦾 |
 | [sendan](apps/sendan) | [Sendan](https://github.com/Serraniel/sendan) | app | 🌐 📈 🏠 💾 🦾 |
-| [stirling-pdf](apps/stirling-pdf) | [Stirling-PDF](https://www.stirlingpdf.com) · [source](https://github.com/Stirling-Tools/Stirling-PDF) | app | 🌐 📈 🏠 🐝 💾 🦾 |
+| [stirling-pdf](apps/stirling-pdf) | [Stirling-PDF](https://www.stirlingpdf.com) · [source](https://github.com/Stirling-Tools/Stirling-PDF) | app | 🌐 📈 🏠 🐝 💾 🔑 🦾 |
 | [sure](apps/sure) | [Sure](https://sure.am) · [source](https://github.com/we-promise/sure) | app | 🌐 📈 🏠 🐝 💾 🔑 🦾 |
 | [sweetcaptcha](apps/sweetcaptcha) | [SweetCaptcha](https://github.com/Serraniel/SweetCaptcha) | app | 🌐 📈 🐝 🦾 |
 | [sweetfolio](apps/sweetfolio) | [Sweetfolio](https://github.com/Serraniel/Sweetfolio) | app | 🌐 📈 🏠 🐝 🦾 |
@@ -94,6 +94,16 @@ Templates declare Uptime Kuma monitors as AutoKuma labels (`kuma.<id>.<type>.<se
 - **Web UI:** an `http` monitor on the app's health URL.
 - **Sub-services:** databases, caches and workers get `docker` monitors. They check that the container is running and healthy through Kuma's Docker host `nepfleet-docker`, the read-only socket proxy of the `uptime-kuma` stack, so no database credentials are needed. The container is `${NEPFLEET_STACK}-<service>-1`.
 - **Groups:** a stack with sub-services gets a group (`<template>-stack`) that holds all of its monitors.
+
+## Log alerts
+
+The `dozzle` system stack sends log lines that look like a crash to NepFleet's alerts (`POST /api/v1/alerts`): `panic`, `fatal` and out-of-memory lines from every container, except routine ones such as Postgres's failed-login and restart `FATAL`s. Errors that a runtime prints in a shape of its own need the service to say what it runs, with the label `nepfleet.log-alerts`:
+
+- `python`: `Traceback (most recent call last)`.
+- `node`: unhandled promise rejections and uncaught exceptions.
+- `java`: `Exception in thread "…"`, `OutOfMemoryError` and `StackOverflowError`.
+
+Set it on the app's own service, not on its database or cache.
 
 ## Access modes
 

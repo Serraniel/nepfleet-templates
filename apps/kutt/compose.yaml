@@ -1,6 +1,6 @@
 services:
   kutt:
-    image: kutt/kutt:v3.2.6
+    image: kutt/kutt:v3.2.7
     restart: unless-stopped
     # Kutt's own start (migrations, then the server), with setup.js between:
     # it creates the admin from the inputs before Kutt serves its "create
@@ -19,6 +19,7 @@ services:
       - ./setup:/setup:ro
     networks: [ingress]
     labels:
+      nepfleet.log-alerts: node   # Dozzle's node error rule (system/dozzle)
       docker-volume-backup.stop-during-backup: "true"   # consistent database copy
       caddy: ${DOMAIN}
       caddy.reverse_proxy: "{{upstreams 3000}}"

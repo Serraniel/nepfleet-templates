@@ -38,6 +38,7 @@ services:
       - ./setup:/setup:ro
     networks: [ingress]
     labels:
+      nepfleet.log-alerts: python   # Dozzle's python error rule (system/dozzle)
       docker-volume-backup.stop-during-backup: "true"   # SQLite database: consistent copy
       caddy: ${DOMAIN}
       caddy.reverse_proxy: "{{upstreams 9000}}"

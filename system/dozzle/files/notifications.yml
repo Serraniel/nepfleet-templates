@@ -19,6 +19,30 @@ subscriptions:
     # Not Dozzle's own logs: a failed delivery must not cause another alert.
     containerExpression: 'labels["com.docker.compose.service"] != "dozzle"'
     # Not NepFleet's own line about an alert it took (older NepFleets named
-    # the rule in it, and that loops), and not supervisord's CRIT notice that
-    # its local socket has no password (Euro-Office logs it at every start).
-    logExpression: '(level == "fatal" || message matches "(?i)\\b(panic|fatal|out of memory|outofmemoryerror)\\b") && !(message contains "api: alert") && !(message contains "running without any HTTP authentication checking")'
+    # the rule in it, and that loops), not supervisord's CRIT notice that
+    # its local socket has no password (Euro-Office logs it at every start),
+    # and not Postgres's routine FATALs: a failed login (a wrong password is
+    # the client's problem; fail2ban watches for many), and the ones every
+    # restart logs while it starts or stops.
+    logExpression: '(level == "fatal" || message matches "(?i)\\b(panic|fatal|out of memory|outofmemoryerror)\\b") && !(message contains "api: alert") && !(message contains "running without any HTTP authentication checking") && !(message matches "FATAL: +(password authentication failed|the database system is (starting up|shutting down|in recovery mode)|terminating connection due to administrator command)")'
+  # Per kind of app: errors its runtime prints in a shape of its own, which
+  # the rule above doesn't see. A template opts its service in with the label
+  # nepfleet.log-alerts: python, node or java.
+  - id: 2
+    name: Python tracebacks
+    enabled: true
+    dispatcherId: 1
+    containerExpression: 'labels["nepfleet.log-alerts"] == "python"'
+    logExpression: 'message contains "Traceback (most recent call last)"'
+  - id: 3
+    name: Unhandled Node.js errors
+    enabled: true
+    dispatcherId: 1
+    containerExpression: 'labels["nepfleet.log-alerts"] == "node"'
+    logExpression: 'message matches "UnhandledPromiseRejection|Unhandled( promise)? rejection|uncaughtException|\\[ERR_UNHANDLED_REJECTION\\]"'
+  - id: 4
+    name: Uncaught Java exceptions
+    enabled: true
+    dispatcherId: 1
+    containerExpression: 'labels["nepfleet.log-alerts"] == "java"'
+    logExpression: 'message matches "^Exception in thread \"|\\bjava\\.lang\\.(OutOfMemoryError|StackOverflowError)\\b"'

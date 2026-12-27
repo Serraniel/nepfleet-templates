@@ -9,7 +9,7 @@ metadata:
   homepage: https://dozzle.dev
   source: https://github.com/amir20/dozzle
 spec:
-  version: 0.5.5
+  version: 0.6.0
   requires:
     nepfleet: ">=0.4.0"
   compose: compose.yaml

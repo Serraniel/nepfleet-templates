@@ -1,12 +1,23 @@
 services:
   stirling-pdf:
-    image: stirlingtools/stirling-pdf:3.5.0
+    image: stirlingtools/stirling-pdf:3.6.2
     restart: unless-stopped
     # The image's own health check (/api/v1/info/status) is used.
     environment:
       SECURITY_ENABLELOGIN: ${ENABLE_LOGIN}
       SECURITY_INITIALLOGIN_USERNAME: admin
       SECURITY_INITIALLOGIN_PASSWORD: ${ADMIN_PASSWORD}
+      # Integrated sign-on, when the fleet has an identity provider: people
+      # signing in through it get an ordinary account on first sign-in. The
+      # admin keeps its password login.
+      SECURITY_OAUTH2_ENABLED: ${NEPFLEET_OIDC_ENABLED}
+      SECURITY_OAUTH2_PROVIDER: nepfleet   # the callback is /login/oauth2/code/nepfleet
+      SECURITY_OAUTH2_ISSUER: ${NEPFLEET_OIDC_ISSUER}
+      SECURITY_OAUTH2_CLIENTID: ${NEPFLEET_OIDC_CLIENT_ID}
+      SECURITY_OAUTH2_CLIENTSECRET: ${NEPFLEET_OIDC_CLIENT_SECRET}
+      SECURITY_OAUTH2_SCOPES: openid, profile, email
+      SECURITY_OAUTH2_USEASUSERNAME: email
+      SECURITY_OAUTH2_AUTOCREATEUSER: "true"
       SYSTEM_DEFAULTLOCALE: en-GB
       SYSTEM_ENABLEANALYTICS: "false"   # no usage analytics
       SYSTEM_SHOWUPDATE: "false"        # no update notice; updates come through NepFleet
@@ -16,6 +27,7 @@ services:
       - storage:/storage   # files users save on the server
     networks: [ingress]
     labels:
+      nepfleet.log-alerts: java   # Dozzle's java error rule (system/dozzle)
       docker-volume-backup.stop-during-backup: "true"   # consistent database copy
       caddy: ${DOMAIN}
       caddy.reverse_proxy: "{{upstreams 8080}}"

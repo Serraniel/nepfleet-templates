@@ -2,7 +2,7 @@
 # ingress network, and that's also how it reaches what it scrapes.
 services:
   prometheus:
-    image: prom/prometheus:v3.16.0-busybox   # has wget, for the health check
+    image: prom/prometheus:v3.17.0-busybox   # has wget, for the health check
     restart: unless-stopped
     command:
       - --config.file=/etc/prometheus/prometheus.yml
@@ -11,7 +11,8 @@ services:
     volumes:
       - data:/prometheus
       - ./config/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-    networks: [default, ingress, socket]
+    # nepfleet-api: NepFleet's own /metrics, read with a metrics token.
+    networks: [default, ingress, socket, nepfleet-api]
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:9090/-/ready"]
       interval: 15s
@@ -20,7 +21,7 @@ services:
       start_period: 15s
 
   node-exporter:
-    image: quay.io/prometheus/node-exporter:v1.12.1
+    image: quay.io/prometheus/node-exporter:v1.13.1
     restart: unless-stopped
     command:
       - --path.rootfs=/host
@@ -52,3 +53,6 @@ networks:
     external: true
   socket:
     internal: true
+  nepfleet-api:
+    name: ${NEPFLEET_API_NETWORK}
+    external: true

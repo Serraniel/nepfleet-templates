@@ -5,13 +5,13 @@
     {
       "name": "authelia",
       "title": "Authelia",
-      "description": "Sign-in with a second factor, in front of apps with no login of their own. Needs HTTPS and a domain. Sign in with the admin from the inputs, then register a second factor: the one-time code it asks for comes by mail when a mail server is set, else it shows in the stack's logs (the notifications service). To protect an app, add Caddy's forward_auth to it, as Authelia's Caddy guide shows.",
+      "description": "Sign-in with a second factor, in front of apps with no login of their own. Needs HTTPS and a domain. Sign in with the admin from the inputs, then register a second factor: the one-time code it asks for comes by mail when a mail server is set (the stack's, or the fleet's mail settings), else it shows in the stack's logs (the notifications service). To protect an app, add Caddy's forward_auth to it, as Authelia's Caddy guide shows.",
       "tier": "system",
       "category": "security",
       "homepage": "https://www.authelia.com",
       "source": "https://github.com/authelia/authelia",
       "path": "system/authelia",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "images": [
         {
           "name": "authelia/authelia",
@@ -70,7 +70,7 @@
           "name": "SMTP_ADDRESS",
           "type": "string",
           "title": "Mail server, e.g. submission://smtp.example.org:587",
-          "description": "Optional. submission:// for STARTTLS (port 587), submissions:// for TLS (port 465). Without one, the one-time codes show in the stack's logs."
+          "description": "Optional: empty uses the fleet's mail settings, if it has them. submission:// for STARTTLS (port 587), submissions:// for TLS (port 465). Without either, the one-time codes show in the stack's logs."
         },
         {
           "name": "SMTP_USERNAME",
@@ -535,7 +535,7 @@
       "homepage": "https://dozzle.dev",
       "source": "https://github.com/amir20/dozzle",
       "path": "system/dozzle",
-      "version": "0.5.5",
+      "version": "0.6.0",
       "images": [
         {
           "name": "amir20/dozzle",
@@ -808,13 +808,13 @@
     {
       "name": "grafana",
       "title": "Grafana",
-      "description": "Metrics dashboards, reading the prometheus template's data. Sign in as admin, with the password in the stack's encrypted secrets (ADMIN_PASSWORD).",
+      "description": "Metrics dashboards, reading the prometheus template's data, with a NepFleet dashboard for the fleet's stacks and this host. Sign in as admin, with the password in the stack's encrypted secrets (ADMIN_PASSWORD).",
       "tier": "system",
       "category": "monitoring",
       "homepage": "https://grafana.com/oss/grafana",
       "source": "https://github.com/grafana/grafana",
       "path": "system/grafana",
-      "version": "0.2.3",
+      "version": "0.3.0",
       "images": [
         {
           "name": "grafana/grafana",
@@ -881,7 +881,7 @@
       "homepage": "https://gethomepage.dev",
       "source": "https://github.com/gethomepage/homepage",
       "path": "system/homepage",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "images": [
         {
           "name": "ghcr.io/gethomepage/homepage",
@@ -1156,16 +1156,20 @@
     {
       "name": "pocket-id",
       "title": "Pocket ID",
-      "description": "Sign in with passkeys across your apps: a small OpenID Connect provider. Passkeys need HTTPS, so use a domain. The admin is created from your inputs; sign in the first time with the one-time link in Pocket ID's log, then add a passkey.",
+      "description": "Sign in with passkeys across your apps: a small OpenID Connect provider. Passkeys need HTTPS, so use a domain. The admin is created from your inputs; sign in the first time with the one-time link in the setup service's log, then add a passkey.",
       "tier": "system",
       "category": "security",
       "homepage": "https://pocket-id.org",
       "source": "https://github.com/pocket-id/pocket-id",
       "path": "system/pocket-id",
-      "version": "0.2.1",
+      "version": "1.0.0",
       "images": [
         {
           "name": "ghcr.io/pocket-id/pocket-id",
+          "track": "minor"
+        },
+        {
+          "name": "alpine",
           "track": "minor"
         }
       ],
@@ -1193,7 +1197,7 @@
           "name": "ADMIN_USERNAME",
           "type": "string",
           "title": "Admin user",
-          "description": "Created as soon as Pocket ID first starts, which closes its /setup page (whose first visitor would become the admin). Pocket ID has no passwords: the first time, open the pocket-id service's log, use the one-time sign-in link printed there (valid for an hour) and add a passkey. While the admin has no passkey, every restart of the service prints a new link. Taken only when the admin is created.",
+          "description": "Created as soon as Pocket ID first starts, which closes its /setup page (whose first visitor would become the admin). Pocket ID has no passwords: the first time, open the setup service's log, use the one-time sign-in link printed there (valid for an hour) and add a passkey. While the admin has no passkey, every restart of that service prints a new link. Taken only when the admin is created.",
           "required": true,
           "default": "admin"
         },
@@ -1232,20 +1236,31 @@
           "name": "data",
           "backup": true,
           "shared": true
+        },
+        {
+          "name": "cache"
         }
       ],
-      "migrations": []
+      "migrations": [
+        {
+          "from": ">=0.1.0 <1.0.0",
+          "to": "1.0.0",
+          "description": "Pocket ID 2 → 3. There is no way back except the backup. Scripts that call Pocket ID's API need changes: its admin endpoints moved to /api/admin. Read Pocket ID's upgrade guide first if you use its API, custom claims or http:// callback URLs.",
+          "backup": "required",
+          "rollback": "restore"
+        }
+      ]
     },
     {
       "name": "prometheus",
       "title": "Prometheus",
-      "description": "Collects metrics from this host and from every service with nepfleet.metrics labels. It has no login, so it isn't published: use the grafana template to look at it.",
+      "description": "Collects metrics from this host, from NepFleet itself and from every service with nepfleet.metrics labels. It has no login, so it isn't published: use the grafana template to look at it.",
       "tier": "system",
       "category": "monitoring",
       "homepage": "https://prometheus.io",
       "source": "https://github.com/prometheus/prometheus",
       "path": "system/prometheus",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "images": [
         {
           "name": "prom/prometheus",
@@ -1281,13 +1296,21 @@
           "default": "30"
         }
       ],
-      "generate": [],
+      "generate": [
+        {
+          "name": "NEPFLEET_METRICS_TOKEN",
+          "kind": "metrics-token"
+        }
+      ],
       "volumes": [
         {
           "name": "data"
         }
       ],
-      "migrations": []
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "uptime-kuma",
@@ -1297,7 +1320,7 @@
       "category": "monitoring",
       "homepage": "https://github.com/louislam/uptime-kuma",
       "path": "system/uptime-kuma",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "images": [
         {
           "name": "louislam/uptime-kuma",
@@ -1576,7 +1599,7 @@
       "homepage": "https://actualbudget.org",
       "source": "https://github.com/actualbudget/actual",
       "path": "apps/actual",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "images": [
         {
           "name": "actualbudget/actual-server",
@@ -1719,7 +1742,7 @@
       "homepage": "https://www.audiobookshelf.org",
       "source": "https://github.com/advplyr/audiobookshelf",
       "path": "apps/audiobookshelf",
-      "version": "0.4.0",
+      "version": "1.0.1",
       "images": [
         {
           "name": "ghcr.io/advplyr/audiobookshelf",
@@ -1787,7 +1810,15 @@
           "backup": true
         }
       ],
-      "migrations": []
+      "migrations": [
+        {
+          "from": ">=0.1.0 <1.0.0",
+          "to": "1.0.0",
+          "description": "Audiobookshelf 2 → 3, with a new web interface under /audiobookshelf. The old API tokens that never expire stop working: scripts and tools that use one need an API key, made in Audiobookshelf's settings, before the upgrade. Apps that are signed in stay signed in.",
+          "backup": "required",
+          "rollback": "restore"
+        }
+      ]
     },
     {
       "name": "bookstack",
@@ -2207,7 +2238,7 @@
       "homepage": "https://github.com/NousResearch/hermes-agent",
       "source": "https://github.com/NousResearch/hermes-agent",
       "path": "apps/hermes-agent",
-      "version": "0.1.2",
+      "version": "1.0.0",
       "images": [
         {
           "name": "nousresearch/hermes-agent",
@@ -2266,7 +2297,15 @@
           "backup": true
         }
       ],
-      "migrations": []
+      "migrations": [
+        {
+          "from": ">=0.1.0 <1.0.0",
+          "to": "1.0.0",
+          "description": "Hermes Agent 0.23 → 1.0. Several defaults changed, some of which give the agent more room, and the Feishu, QQ, DingTalk and Weixin connections became plugins: read Hermes's release notes for 1.0.0 first.",
+          "backup": "required",
+          "rollback": "restore"
+        }
+      ]
     },
     {
       "name": "homeassistant",
@@ -2277,7 +2316,7 @@
       "homepage": "https://www.home-assistant.io",
       "source": "https://github.com/home-assistant/core",
       "path": "apps/homeassistant",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "images": [
         {
           "name": "ghcr.io/home-assistant/home-assistant",
@@ -2764,7 +2803,7 @@
       "category": "web",
       "homepage": "https://github.com/thedevs-network/kutt",
       "path": "apps/kutt",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "images": [
         {
           "name": "kutt/kutt",
@@ -2838,7 +2877,7 @@
       "homepage": "https://joinmastodon.org",
       "source": "https://github.com/mastodon/mastodon",
       "path": "apps/mastodon",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "images": [
         {
           "name": "ghcr.io/mastodon/mastodon",
@@ -3017,6 +3056,13 @@
           "description": "Postgres 18 → 19 by dump and restore. Mastodon can't save posts while the database is dumped. Loading the dump counts against the apply's --wait (3 minutes by default): give a large database more, such as --wait 2h. 18's data and the dump stay in the db volume, in old/18 (still set read-only by the dump) and old/18-dump.sql; both can be deleted once Mastodon works. If the upgrade was interrupted, the database may refuse to start because restore.sql is still in the volume: restore the backup, or by hand, with the stack stopped, move old/18 back to 18 and delete 19 and restore.sql in the db volume, apply the previous version and run ALTER DATABASE mastodon RESET default_transaction_read_only in it.",
           "backup": "required",
           "rollback": "restore"
+        },
+        {
+          "from": ">=1.0.0 <2.0.0",
+          "to": "2.0.0",
+          "description": "Mastodon 4.7 → 5.0, with a redesigned web interface. The database is migrated on the start, and 4.7 can't be expected to run on it afterwards. On a large server that takes a while and counts against the apply's --wait (3 minutes by default): give it more, such as --wait 1h.",
+          "backup": "required",
+          "rollback": "restore"
         }
       ],
       "requires": {
@@ -3151,7 +3197,7 @@
       "homepage": "https://mealie.io",
       "source": "https://github.com/mealie-recipes/mealie",
       "path": "apps/mealie",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "images": [
         {
           "name": "ghcr.io/mealie-recipes/mealie",
@@ -3225,13 +3271,13 @@
     {
       "name": "metamcp",
       "title": "MetaMCP",
-      "description": "One gateway for many MCP servers: groups them into namespaces and serves each to AI clients through one endpoint, with API keys or OAuth. This is Umbrella IT Group's maintained fork; the original project was archived in November 2026. The administrator comes from the inputs, and sign-up is closed. Register your MCP servers in its web UI, then create a namespace, an endpoint and an API key. Back up this stack's secrets with the fleet's: TOKEN_KEY encrypts the tokens of your MCP servers, which are unreadable without it.",
+      "description": "One gateway for many MCP servers: groups Streamable HTTP servers into namespaces and serves each to AI clients through one endpoint, with API keys or OAuth. This is Umbrella IT Group's maintained fork; the original project was archived in November 2026. The administrator comes from the inputs, and sign-up is closed. Register your MCP servers in its web UI, then create a namespace, an endpoint and an API key. Back up this stack's secrets with the fleet's: TOKEN_KEY encrypts the tokens of your MCP servers, which are unreadable without it.",
       "tier": "app",
       "category": "ai",
       "homepage": "https://github.com/Umbrella-IT-Group/metamcp",
       "source": "https://github.com/Umbrella-IT-Group/metamcp",
       "path": "apps/metamcp",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "images": [
         {
           "name": "ghcr.io/umbrella-it-group/metamcp",
@@ -3278,13 +3324,6 @@
           "pattern": "^.{14,}$"
         },
         {
-          "name": "ALLOW_STDIO_SERVERS",
-          "type": "bool",
-          "title": "Allow MCP servers that run as commands (npx, uvx)",
-          "description": "Off: only MCP servers reached over HTTP or SSE. On: administrators can also register servers that are started as a command. Those run inside MetaMCP's own container, next to its database password and stored tokens, so only add ones you trust.",
-          "default": "false"
-        },
-        {
           "name": "CLOSE_SSO_SIGNUP",
           "type": "bool",
           "title": "Only existing accounts can sign in through the identity provider",
@@ -3322,15 +3361,20 @@
         {
           "name": "db",
           "backup": true
-        },
-        {
-          "name": "home"
         }
       ],
       "oidc": {
         "redirect": "/api/auth/callback/oidc"
       },
-      "migrations": [],
+      "migrations": [
+        {
+          "from": ">=0.1.0 <1.0.0",
+          "to": "1.0.0",
+          "description": "MetaMCP's fork dropped features on 2026-12-21. MCP servers that run as commands (npx, uvx) or over SSE stop working: give each a Streamable HTTP address first, for example through a bridge in a container of its own. Also gone: SSE addresses of endpoints (use /mcp instead of /sse), API keys in the address, per-endpoint rate limits, renamed tools, and servers signed in to with OAuth (give them a bearer token). Remove ALLOW_STDIO_SERVERS from stack.yaml if it is set there. The full list is in the fork's UPGRADING.md.",
+          "backup": "required",
+          "rollback": "restore"
+        }
+      ],
       "requires": {
         "nepfleet": ">=0.4.0"
       }
@@ -3343,7 +3387,7 @@
       "category": "media",
       "homepage": "https://github.com/alexta69/metube",
       "path": "apps/metube",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "images": [
         {
           "name": "ghcr.io/alexta69/metube",
@@ -3429,7 +3473,7 @@
       "homepage": "https://n8n.io",
       "source": "https://github.com/n8n-io/n8n",
       "path": "apps/n8n",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "images": [
         {
           "name": "n8nio/n8n",
@@ -3753,7 +3797,7 @@
       "homepage": "https://openwebui.com",
       "source": "https://github.com/open-webui/open-webui",
       "path": "apps/open-webui",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "images": [
         {
           "name": "ghcr.io/open-webui/open-webui",
@@ -4290,7 +4334,7 @@
       "homepage": "https://docs.paperless-ngx.com",
       "source": "https://github.com/paperless-ngx/paperless-ngx",
       "path": "apps/paperless",
-      "version": "1.0.0",
+      "version": "1.1.1",
       "images": [
         {
           "name": "ghcr.io/paperless-ngx/paperless-ngx",
@@ -4767,13 +4811,13 @@
     {
       "name": "stirling-pdf",
       "title": "Stirling-PDF",
-      "description": "PDF toolbox in the browser (merge, split, convert, OCR, sign); files are processed on your server. With login on, sign in as admin with the password you set (ADMIN_PASSWORD); you are asked to change it. Plan about 4 GB of memory.",
+      "description": "PDF toolbox in the browser (merge, split, convert, OCR, sign); files are processed on your server. With login on, sign in as admin with the password you set (ADMIN_PASSWORD); you are asked to change it. With the fleet's sign-on, others sign in through it and get an ordinary account on first sign-in. Plan about 4 GB of memory.",
       "tier": "app",
       "category": "documents",
       "homepage": "https://www.stirlingpdf.com",
       "source": "https://github.com/Stirling-Tools/Stirling-PDF",
       "path": "apps/stirling-pdf",
-      "version": "0.2.4",
+      "version": "0.3.1",
       "images": [
         {
           "name": "stirlingtools/stirling-pdf",
@@ -4790,7 +4834,7 @@
         "logs": true,
         "autoUpdate": true,
         "backup": true,
-        "sso": false,
+        "sso": true,
         "metrics": false
       },
       "inputs": [
@@ -4825,7 +4869,13 @@
           "backup": true
         }
       ],
-      "migrations": []
+      "oidc": {
+        "redirect": "/login/oauth2/code/nepfleet"
+      },
+      "migrations": [],
+      "requires": {
+        "nepfleet": ">=0.4.0"
+      }
     },
     {
       "name": "sure",
