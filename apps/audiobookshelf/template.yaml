@@ -9,7 +9,7 @@ metadata:
   homepage: https://www.audiobookshelf.org
   source: https://github.com/advplyr/audiobookshelf
 spec:
-  version: 1.0.0
+  version: 1.0.1
   compose: compose.yaml
   migrations:
     - from: ">=0.1.0 <1.0.0"

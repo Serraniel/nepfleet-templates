@@ -8,7 +8,7 @@ metadata:
   category: monitoring
   homepage: https://github.com/louislam/uptime-kuma
 spec:
-  version: 0.7.0
+  version: 0.7.1
   requires:
     nepfleet: ">=0.4.0"
   compose: compose.yaml

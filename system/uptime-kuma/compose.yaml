@@ -17,6 +17,7 @@ services:
     # nepfleet-api: alerts go to NepFleet (the notification below).
     networks: [ingress, default, socket, nepfleet-api]
     labels:
+      nepfleet.log-alerts: node   # Dozzle's node error rule (system/dozzle)
       docker-volume-backup.stop-during-backup: "true"   # consistent database copy
       caddy: ${DOMAIN}
       caddy.reverse_proxy: "{{upstreams 3001}}"

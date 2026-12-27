@@ -19,6 +19,7 @@ services:
       - ./setup:/setup:ro
     networks: [ingress]
     labels:
+      nepfleet.log-alerts: node   # Dozzle's node error rule (system/dozzle)
       docker-volume-backup.stop-during-backup: "true"   # consistent database copy
       caddy: ${DOMAIN}
       caddy.reverse_proxy: "{{upstreams 3000}}"

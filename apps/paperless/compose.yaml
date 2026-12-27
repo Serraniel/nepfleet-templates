@@ -44,6 +44,7 @@ services:
       db: { condition: service_healthy, restart: true }
       broker: { condition: service_started }
     labels:
+      nepfleet.log-alerts: python   # Dozzle's python error rule (system/dozzle)
       caddy: ${DOMAIN}
       caddy.reverse_proxy: "{{upstreams 8000}}"
       kuma.paperless.http.name: Paperless

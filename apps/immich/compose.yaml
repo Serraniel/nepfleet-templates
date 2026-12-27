@@ -28,6 +28,7 @@ services:
       # extension and rebuilds the indexes a major upgrade drops.
       database: { condition: service_healthy, restart: true }
     labels:
+      nepfleet.log-alerts: node   # Dozzle's node error rule (system/dozzle)
       caddy: ${DOMAIN}
       caddy.reverse_proxy: "{{upstreams 2283}}"
       caddy.request_body.max_size: 0   # large video uploads
@@ -76,6 +77,7 @@ services:
     volumes:
       - model-cache:/cache
     labels:
+      nepfleet.log-alerts: python   # Dozzle's python error rule (system/dozzle)
       # Running and healthy (Docker monitor; no credentials needed).
       kuma.immich-ml.docker.name: Immich machine learning
       kuma.immich-ml.docker.docker_container: ${NEPFLEET_STACK}-immich-machine-learning-1

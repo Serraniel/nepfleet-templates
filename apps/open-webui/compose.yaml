@@ -34,6 +34,7 @@ services:
       - webui:/app/backend/data
     networks: [ingress, default]
     labels:
+      nepfleet.log-alerts: python   # Dozzle's python error rule (system/dozzle)
       caddy: ${DOMAIN}
       caddy.reverse_proxy: "{{upstreams 8080}}"
       kuma.open-webui.http.name: Open WebUI
@@ -109,6 +110,7 @@ services:
       - ./litellm.yaml:/config/litellm.yaml:ro
       - ./litellm-providers:/config/providers:ro
     labels:
+      nepfleet.log-alerts: python   # Dozzle's python error rule (system/dozzle)
       # Running and healthy (Docker monitor; no credentials needed).
       kuma.open-webui-litellm.docker.name: Open WebUI LiteLLM
       kuma.open-webui-litellm.docker.docker_container: ${NEPFLEET_STACK}-litellm-1

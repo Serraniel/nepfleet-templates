@@ -14,6 +14,7 @@ services:
     # checks. List form, so Compose fills in the user, which is part of a
     # label's key.
     labels:
+      - "nepfleet.log-alerts=python"   # Dozzle's python error rule (system/dozzle)
       - "caddy=${DOMAIN}"
       - "caddy.@metube_login=not path /robots.txt"
       - "caddy.basic_auth=@metube_login"
