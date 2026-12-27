@@ -119,6 +119,9 @@
     "BACKREST_USERNAME": "ci-admin",
     "BACKREST_PASSWORD": "ci-backrest-password"
   },
+  "grafana": {
+    "ADMIN_PASSWORD": "ci-grafana-password"
+  },
   "_bot_check": {
     "immich": "/api/server/ping",
     "forgejo": "/api/healthz",
