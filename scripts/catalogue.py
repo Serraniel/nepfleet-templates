@@ -23,7 +23,10 @@ def field(text, name):
 
 
 def supports(text):
-    m = re.search(r"^  supports:\s*\{(.*)\}\s*$", text, re.M)
+    # A comment may follow the flow mapping (metamcp: "# no arm64 image").
+    m = re.search(r"^  supports:\s*\{([^}]*)\}\s*(?:#.*)?$", text, re.M)
+    if not m and re.search(r"^  supports:", text, re.M):
+        raise SystemExit("supports: write it as one { ... } line, the catalogue reads only that form")
     flags = {}
     if m:
         for part in m.group(1).split(","):
