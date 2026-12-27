@@ -3,13 +3,15 @@ kind: Template
 metadata:
   name: prometheus
   title: Prometheus
-  description: "Collects metrics from this host and from every service with nepfleet.metrics labels. It has no login, so it isn't published: use the grafana template to look at it."
+  description: "Collects metrics from this host, from NepFleet itself and from every service with nepfleet.metrics labels. It has no login, so it isn't published: use the grafana template to look at it."
   tier: system
   category: monitoring
   homepage: https://prometheus.io
   source: https://github.com/prometheus/prometheus
 spec:
-  version: 0.1.1
+  version: 0.2.0
+  requires:
+    nepfleet: ">=0.4.0"
   compose: compose.yaml
   images:
     - name: prom/prometheus
@@ -28,3 +30,7 @@ spec:
     - { src: files/prometheus.yml, dest: config/prometheus.yml }
   volumes:
     - { name: data, backup: false }
+  generate:
+    # Reads only NepFleet's /metrics: no stack configs, events or anything else.
+    - name: NEPFLEET_METRICS_TOKEN
+      kind: metrics-token
