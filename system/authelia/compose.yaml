@@ -11,6 +11,13 @@ services:
       SMTP_USERNAME: ${SMTP_USERNAME}
       SMTP_PASSWORD: ${SMTP_PASSWORD}
       SMTP_SENDER: ${SMTP_SENDER}
+      # The fleet's mail settings, used when the stack sets no mail server.
+      FLEET_SMTP_HOST: ${NEPFLEET_SMTP_HOST}
+      FLEET_SMTP_PORT: ${NEPFLEET_SMTP_PORT}
+      FLEET_SMTP_TLS: ${NEPFLEET_SMTP_TLS}
+      FLEET_SMTP_USER: ${NEPFLEET_SMTP_USER}
+      FLEET_SMTP_PASSWORD: ${NEPFLEET_SMTP_PASSWORD}
+      FLEET_SMTP_FROM: ${NEPFLEET_SMTP_FROM}
       # Unused by Authelia: a new password changes it, which recreates the
       # container, so Authelia reads the new users.yml.
       X_ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH}
