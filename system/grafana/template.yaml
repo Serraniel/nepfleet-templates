@@ -3,13 +3,13 @@ kind: Template
 metadata:
   name: grafana
   title: Grafana
-  description: "Metrics dashboards, reading the prometheus template's data. Sign in as admin, with the password in the stack's encrypted secrets (ADMIN_PASSWORD)."
+  description: "Metrics dashboards, reading the prometheus template's data, with a NepFleet dashboard for the fleet's stacks and this host. Sign in as admin, with the password in the stack's encrypted secrets (ADMIN_PASSWORD)."
   tier: system
   category: monitoring
   homepage: https://grafana.com/oss/grafana
   source: https://github.com/grafana/grafana
 spec:
-  version: 0.2.3
+  version: 0.3.0
   compose: compose.yaml
   web: { service: grafana, port: 3000 }
   images:
@@ -38,5 +38,7 @@ spec:
       required: true
   files:
     - { src: files/datasources.yaml, dest: provisioning/datasources.yaml }
+    - { src: files/dashboards.yaml, dest: provisioning/dashboards.yaml }
+    - { src: files/dashboards/nepfleet.json, dest: dashboards/nepfleet.json }
   volumes:
     - { name: data, backup: true }

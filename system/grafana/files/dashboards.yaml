@@ -1,0 +1,12 @@
+apiVersion: 1
+providers:
+  # Dashboards that come with the template, in a NepFleet folder. Each apply
+  # writes them again, so changes made in Grafana's UI don't last: save a copy
+  # under another name to keep your own.
+  - name: nepfleet
+    folder: NepFleet
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/dashboards/nepfleet

@@ -808,13 +808,13 @@
     {
       "name": "grafana",
       "title": "Grafana",
-      "description": "Metrics dashboards, reading the prometheus template's data. Sign in as admin, with the password in the stack's encrypted secrets (ADMIN_PASSWORD).",
+      "description": "Metrics dashboards, reading the prometheus template's data, with a NepFleet dashboard for the fleet's stacks and this host. Sign in as admin, with the password in the stack's encrypted secrets (ADMIN_PASSWORD).",
       "tier": "system",
       "category": "monitoring",
       "homepage": "https://grafana.com/oss/grafana",
       "source": "https://github.com/grafana/grafana",
       "path": "system/grafana",
-      "version": "0.2.3",
+      "version": "0.3.0",
       "images": [
         {
           "name": "grafana/grafana",
