@@ -14,6 +14,16 @@ services:
       PAPERLESS_DBPASS: ${DB_PASSWORD}
       PAPERLESS_OCR_LANGUAGE: ${OCR_LANGUAGE}
       PAPERLESS_TIME_ZONE: ${TZ}
+      # Mail (password resets, workflow e-mails) through the fleet's mail
+      # settings. Without them the host stays Paperless's default, localhost,
+      # which with no user is how Paperless knows mail is off.
+      PAPERLESS_EMAIL_HOST: ${NEPFLEET_SMTP_HOST:-localhost}
+      PAPERLESS_EMAIL_PORT: ${NEPFLEET_SMTP_PORT:-25}
+      PAPERLESS_EMAIL_HOST_USER: ${NEPFLEET_SMTP_USER}
+      PAPERLESS_EMAIL_HOST_PASSWORD: ${NEPFLEET_SMTP_PASSWORD}
+      PAPERLESS_EMAIL_FROM: ${NEPFLEET_SMTP_FROM}
+      PAPERLESS_EMAIL_USE_TLS: ${NEPFLEET_SMTP_STARTTLS:-false}
+      PAPERLESS_EMAIL_USE_SSL: ${NEPFLEET_SMTP_IMPLICIT_TLS:-false}
       # On when COMPOSE_PROFILES is office. Its services below start only then.
       PAPERLESS_TIKA_ENABLED: ${OFFICE_DOCUMENTS}
       PAPERLESS_TIKA_ENDPOINT: http://tika:9998
