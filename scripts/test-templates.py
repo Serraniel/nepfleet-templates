@@ -6,6 +6,13 @@
   test-templates.py deploy-swarm <nepfleet> NAME...
                                                  the same as a swarm stack, on a one-node
                                                  swarm (docker swarm init when there is none)
+  test-templates.py soak <nepfleet> DIR NAME... --local [--domain ZONE]
+                                                 install them in one fleet in DIR that stays,
+                                                 with caddy, homepage and uptime-kuma, for
+                                                 NepFleet's soak test (nepfleet verify over days);
+                                                 names under ZONE (e.g. soak.home.arpa, which
+                                                 Caddy serves from its own CA) instead of
+                                                 example.test, for a host that resolves them
   test-templates.py list   [--deploy] [--swarm] [--changed BASE]
                                                  template names (for a CI matrix); with
                                                  --swarm, only those that support it; with
@@ -49,7 +56,15 @@ def catalogue(nf):
 
 
 def value(tpl, inp, fleet):
-    """A test value for inp, or None to leave an optional input empty."""
+    """A test value for inp, or None to leave an optional input empty. Names
+    are under example.test, or under fleet.domain (soak --domain)."""
+    v = test_value(tpl, inp, fleet)
+    if isinstance(v, str) and fleet.domain != "example.test":
+        v = v.replace("example.test", fleet.domain)
+    return v
+
+
+def test_value(tpl, inp, fleet):
     name, typ = inp["name"], inp.get("type", "string")
     over = OVERRIDES.get(tpl["name"], {})
     if name in over:
@@ -87,11 +102,17 @@ def replace(text, old, new):
 
 
 class Fleet:
-    """A throwaway fleet repository with this checkout as template source."""
+    """A throwaway fleet repository with this checkout as template source;
+    with dir, one that stays (soak)."""
 
-    def __init__(self, nf):
+    def __init__(self, nf, dir=None, domain="example.test"):
         self.nf = nf
-        self.dir = Path(tempfile.mkdtemp(prefix="nepfleet-templates-it."))
+        self.domain = domain
+        if dir:
+            self.dir = Path(dir).resolve()
+            self.dir.mkdir(parents=True)
+        else:
+            self.dir = Path(tempfile.mkdtemp(prefix="nepfleet-templates-it."))
         key = self.dir / "age.key"
         run("age-keygen", "-o", key)
         self.env = dict(os.environ, SOPS_AGE_KEY_FILE=str(key))
@@ -189,6 +210,49 @@ def deploy(nf, names):
             # Bind mounts may hold files containers wrote as root.
             run("docker", "run", "--rm", "-v", f"{fleet.dir}:/w", ALPINE, "rm", "-rf", "/w/paths", "/w/state", check=False)
             fleet.cleanup()
+    if failed:
+        raise SystemExit(f"{len(failed)} template(s) did not become healthy: {', '.join(failed)}")
+
+
+def soak(nf, dir, names):
+    """Installs the templates in one fleet that stays, to be checked over
+    time with NepFleet's soak test (test/soak/soak.sh runs nepfleet verify).
+    caddy, homepage and uptime-kuma are added when not named: verify asks
+    them whether they acted on every stack's labels."""
+    if not os.environ.get("CI") and "--local" not in names:
+        raise SystemExit("soak starts real containers that stay; run it on a test host, and pass --local")
+    names = [n for n in names if n != "--local"]
+    domain = "example.test"
+    if "--domain" in names:
+        i = names.index("--domain")
+        domain = names[i + 1]
+        del names[i:i + 2]
+    tpls = {t["name"]: t for t in catalogue(nf)}
+    for system in ("caddy", "homepage", "uptime-kuma"):
+        if system not in names:
+            names.insert(0, system)
+    unknown = [n for n in names if n not in tpls]
+    if unknown:
+        raise SystemExit("no such template: " + ", ".join(unknown))
+    fleet = Fleet(nf, dir, domain)
+    for name in names:
+        fleet.new(tpls[name])
+    for cfg in (["user.name", "template soak"], ["user.email", "soak@nepfleet.invalid"], ["commit.gpgsign", "false"]):
+        run("git", "config", *cfg, cwd=fleet.fleet)
+    run("git", "add", "-A", cwd=fleet.fleet)
+    run("git", "commit", "-qm", "template soak: " + " ".join(names), cwd=fleet.fleet, check=False)
+    failed = []
+    for name in names:
+        p = fleet.nepfleet("apply", "--yes", "--wait", "10m", stack_name(name), check=False)
+        print(("ok   " if p.returncode == 0 else "FAIL ") + name)
+        if p.returncode != 0:
+            print(p.stdout[-3000:] + p.stderr[-3000:])
+            failed.append(name)
+    # What apply wrote (lock files, generated secrets) is part of the fleet.
+    run("git", "add", "-A", cwd=fleet.fleet)
+    run("git", "commit", "-qm", "template soak: applied", cwd=fleet.fleet, check=False)
+    print(f"\nfleet {fleet.fleet}, state {fleet.dir / 'state'}, host it, SOPS_AGE_KEY_FILE={fleet.dir / 'age.key'}")
+    print(f"nepfleet verify --fleet {fleet.fleet} --state {fleet.dir / 'state'} --host it")
     if failed:
         raise SystemExit(f"{len(failed)} template(s) did not become healthy: {', '.join(failed)}")
 
@@ -1073,6 +1137,8 @@ def main():
         deploy(args[0], args[1:])
     elif cmd == "deploy-swarm":
         deploy_swarm(args[0], args[1:])
+    elif cmd == "soak":
+        soak(args[0], args[1], args[2:])
     else:
         raise SystemExit(__doc__)
 
