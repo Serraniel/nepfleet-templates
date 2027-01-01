@@ -62,7 +62,7 @@ services:
   # Must run the same version as immich-server (Dependabot bumps both
   # together, see .github/dependabot.yml).
   immich-machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:v3.4.2
+    image: ghcr.io/immich-app/immich-machine-learning:v3.4.3
     restart: unless-stopped
     depends_on:
       # Compose only accepts a one-shot that exits when something waits for it.
